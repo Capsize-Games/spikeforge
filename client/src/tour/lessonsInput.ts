@@ -5,85 +5,62 @@ export const INPUT_LESSONS: TourLesson[] = [
   {
     id: "encoding",
     name: "Spike Encoding",
-    summary: "Convert images to spikes and check reconstruction.",
+    summary: "Turn images into spikes.",
     steps: [
       {
         title: "Pick a dataset",
         section: "Model & Data",
-        body:
-          "Choose which image dataset supplies samples for both the " +
-          "Viewer and training.",
+        body: "Choose which dataset to view and encode.",
         target: '[data-tour="dataset"]',
       },
       {
-        title: "Step through samples",
+        title: "Change samples",
         section: "Model & Data",
-        body:
-          "Use prev/next to switch images. Each step re-encodes the " +
-          "sample and updates the Viewer rasters.",
+        body: "Step through different examples with prev/next.",
         target: '[data-tour="sample-index"]',
       },
       {
-        title: "Choose a coding method",
+        title: "Pick a coding",
         section: "Model & Data",
-        body:
-          "Rate maps brightness to firing frequency. Latency encodes " +
-          "brightness as first-spike time. Delta fires on changes. " +
-          "Random is a noise baseline.",
+        body: "Choose how pixel brightness converts to spikes.",
         target: '[data-tour="coding"]',
       },
       {
-        title: "Compare image and spikes",
+        title: "Compare input and spikes",
         section: "Viewer",
-        body:
-          "Shows the raw image, the current spike frame, and the " +
-          "averaged reconstruction decoded from those spikes.",
+        body: "See the image next to its spike frame and reconstruction.",
         target: '[data-tour="input-raster"]',
       },
       {
-        title: "Check the encoding report",
+        title: "Encoding report",
         section: "Training & Analysis",
-        body:
-          "Click ↻ in the Encoding report panel to measure firing rate, " +
-          "sparsity, and reconstruction accuracy for the displayed " +
-          "sample and coding.",
+        body: "Click ↻ to check firing rate, sparsity, and reconstruction.",
         target: '[data-tour="encoding-report"]',
-        absentNote:
-          "Connect to the server, then click ↻ in the Encoding report " +
-          "panel on the Training & Analysis tab.",
+        absentNote: "Click ↻ on Encoding report.",
       },
     ],
   },
   {
     id: "datasets",
     name: "Datasets & Events",
-    summary: "Switch datasets and compare image vs. event data.",
+    summary: "Image vs. event-camera datasets.",
     steps: [
       {
         title: "Select a dataset",
         section: "Model & Data",
-        body:
-          "Image datasets are resized to 28x28 grayscale and set the " +
-          "output class count automatically. Event datasets require " +
-          "the optional events extra (tonic).",
+        body: "Switch datasets here. Output classes update automatically.",
         target: '[data-tour="dataset"]',
       },
       {
-        title: "Step through samples",
+        title: "Change samples",
         section: "Model & Data",
-        body:
-          "Prev/next updates the displayed image, its spike train, and " +
-          "the loaded model's prediction together.",
+        body: "Prev/next updates the sample, spikes, and prediction together.",
         target: '[data-tour="sample-index"]',
       },
       {
-        title: "Image vs. event view",
+        title: "Event view",
         section: "Viewer",
-        body:
-          "Image datasets show grayscale pixels and encoded spikes. " +
-          "Event datasets (N-MNIST, DVS128 Gesture, CIFAR10-DVS, SHD, " +
-          "SSC) show ON/OFF polarity frames directly, and coding " +
-          "controls are disabled.",
+        body: "Event datasets show ON/OFF spikes directly instead of pixels.",
         target: '[data-tour="input-raster"]',
       },
     ],
