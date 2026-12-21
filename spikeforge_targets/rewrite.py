@@ -105,7 +105,7 @@ def _rewire(
 def _new_graph(nodes: Mapping[str, Any], edges: Sequence[Any]) -> Any:
     """Return a fresh, unchecked NIR graph from ``nodes`` and ``edges``."""
     cls = api.node_class("NIRGraph")
-    if "type_check" in inspect.signature(cls.__init__).parameters:
+    if "type_check" in inspect.signature(cls).parameters:
         return cls(dict(nodes), list(edges), type_check=False)
     return cls(dict(nodes), list(edges))
 

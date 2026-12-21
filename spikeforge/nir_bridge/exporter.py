@@ -32,7 +32,7 @@ def to_nir(spec: TopologySpec, module: Optional[Any] = None) -> Any:
     nodes, edges = build_plan(spec, module)
     graph_cls = require_node("NIRGraph", "graph")
     node_map = {mapping.name: mapping.node for mapping in nodes}
-    params = inspect.signature(graph_cls.__init__).parameters
+    params = inspect.signature(graph_cls).parameters
     if "type_check" in params:
         return graph_cls(node_map, list(edges), type_check=False)
     return graph_cls(node_map, list(edges))

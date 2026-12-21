@@ -68,6 +68,7 @@ def test_every_trained_entry_names_a_reproduction_command() -> None:
         # policy reproduces through its public sibling repo's canonical
         # command, named verbatim so the claim stays checkable.
         assert ("train_reference_models.py" in entry.notes
+                or "train_zoo_models.py" in entry.notes
                 or "rsi-programmer/scripts/train.py" in entry.notes), (
             f"{entry.id}: notes do not name the command that reproduces it"
         )

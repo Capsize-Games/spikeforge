@@ -59,13 +59,13 @@ def if_to_lif(name: str, node: Any) -> RewriteOutcome:
     """Return the ``nir.LIF`` rendering of an ``nir.IF`` node."""
     cls = require_node("LIF", "if")
     raw_reset = getattr(node, "v_reset", None)
-    kwargs = {
+    kwargs: Dict[str, Any] = {
         "tau": _float32(_if_tau()),
         "r": _float32(_scalar(node.r) / IF_LEAK),
         "v_leak": _float32(0.0),
         "v_threshold": _float32(_scalar(node.v_threshold)),
     }
-    if "v_reset" in inspect.signature(cls.__init__).parameters:
+    if "v_reset" in inspect.signature(cls).parameters:
         kwargs["v_reset"] = (
             None if raw_reset is None else _float32(_scalar(raw_reset))
         )

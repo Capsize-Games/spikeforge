@@ -58,7 +58,7 @@ def _nodes(graph: Any, scheme: Scheme) -> Tuple[Dict[str, Any], List[_Layer]]:
 def _new_graph(nodes: Dict[str, Any], edges: Any) -> Any:
     """Return a fresh, unchecked NIR graph from ``nodes`` and ``edges``."""
     cls = require_node("NIRGraph", "graph")
-    if "type_check" in inspect.signature(cls.__init__).parameters:
+    if "type_check" in inspect.signature(cls).parameters:
         return cls(dict(nodes), list(edges), type_check=False)
     return cls(dict(nodes), list(edges))
 

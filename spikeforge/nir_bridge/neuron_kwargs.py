@@ -36,7 +36,7 @@ def _accepts_kwarg(node_name: str, kwarg: str) -> bool:
     if cls is None:
         return True
     try:
-        return kwarg in inspect.signature(cls.__init__).parameters
+        return kwarg in inspect.signature(cls).parameters
     except (TypeError, ValueError):
         return True
 
