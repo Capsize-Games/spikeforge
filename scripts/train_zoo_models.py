@@ -17,12 +17,12 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib
 import json
 import time
 from pathlib import Path
 from typing import Any
 
-import h5py
 import numpy as np
 import torch
 import torch.nn as nn
@@ -189,6 +189,7 @@ def _bin_shd_split(
     Timestamps are widened to ``float64`` before scaling so float16 overflow
     never collapses the temporal axis.
     """
+    h5py = importlib.import_module("h5py")
     n_channels = 700 // pool_bins
     with h5py.File(h5_path, "r") as f:
         times_ds = f["spikes/times"]
