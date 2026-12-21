@@ -44,7 +44,8 @@ def _gain(node: Any, decay: float) -> float:
 
 def _reset(node: Any) -> Any:
     """Return the node's reset potential as a float, preserving ``None``."""
-    return None if node.v_reset is None else lowering.scalar(node.v_reset)
+    v_reset = getattr(node, "v_reset", None)
+    return None if v_reset is None else lowering.scalar(v_reset)
 
 
 def _lif_module(node: Any) -> Tuple[Any, float]:

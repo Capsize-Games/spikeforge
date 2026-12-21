@@ -6,6 +6,7 @@ in a fresh graph, recording per-layer before/after ranges; an unknown scheme
 is reported unapplied rather than guessed.
 """
 
+import inspect
 from dataclasses import replace
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -57,7 +58,9 @@ def _nodes(graph: Any, scheme: Scheme) -> Tuple[Dict[str, Any], List[_Layer]]:
 def _new_graph(nodes: Dict[str, Any], edges: Any) -> Any:
     """Return a fresh, unchecked NIR graph from ``nodes`` and ``edges``."""
     cls = require_node("NIRGraph", "graph")
-    return cls(dict(nodes), list(edges), type_check=False)
+    if "type_check" in inspect.signature(cls.__init__).parameters:
+        return cls(dict(nodes), list(edges), type_check=False)
+    return cls(dict(nodes), list(edges))
 
 
 def _weights(graph: Any, scheme_name: str) -> _Weights:

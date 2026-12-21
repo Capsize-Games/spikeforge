@@ -6,6 +6,8 @@ dense/neuron chain; each runner names its simulator path so a result is never
 read as an on-chip measurement.
 """
 
+import math
+from importlib import import_module
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -16,6 +18,12 @@ from spikeforge_targets.backends.errors import BackendUnavailableError
 
 #: Node kinds a lowered program expresses as a neuron layer.
 NEURON_KINDS = ("LIF", "LI")
+
+
+def _tau_from_decay(decay: float) -> float:
+    """Invert ``decay = 1 - exp(-1 / tau)`` back to ``tau`` safely."""
+    beta = min(max(1.0 - float(decay), 1e-6), 1.0 - 1e-7)
+    return -1.0 / math.log(beta)
 
 
 def _weighted(weight: Any, value: Any) -> Any:
@@ -110,29 +118,110 @@ def _vendor_readout(
     }
 
 
+def _sinabs_layer(
+    sinabs: Any, layer: Dict[str, Any], dtype: Any, device: Any
+) -> Any:
+    """Build one ``sinabs.layers.LIF`` matching hard-zero-reset NIR LIF."""
+    activation = import_module("sinabs.activation")
+    tau = _tau_from_decay(layer["params"]["decay"])
+    thr = (
+        float("inf")
+        if layer["kind"] == "LI"
+        else float(layer["params"]["v_threshold"])
+    )
+    lif = sinabs.layers.LIF(
+        tau_mem=tau,
+        spike_threshold=torch.tensor(thr, dtype=dtype, device=device),
+        spike_fn=activation.SingleSpike,
+        reset_fn=activation.MembraneReset(),
+        norm_input=False,
+    )
+    lif.eval()
+    return lif
+
+
 def sinabs_run(program: Dict[str, Any], spikes: Any) -> Dict[str, Any]:
     """Execute a lowered linear program on the Sinabs / Speck simulator.
 
-    Speck is SynSense's edge chip; this runs the lowered dense/neuron chain on
-    the Sinabs software simulator built from the installed LIF neuron. The
-    returned path names the simulator, never a probed chip, and upstream API
-    drift raises here so the caller reports a named error.
+    Verified against ``sinabs==3.1.3``: ``sinabs.layers.LIF`` consumes
+    ``[batch, time, features]`` sequences and uses ``SingleSpike`` plus
+    ``MembraneReset`` with ``norm_input=False``, matching hard-zero-reset
+    reference LIF dynamics. The returned path names the simulator, never a
+    probed chip.
     """
     sinabs = require("sinabs", "speck")
-    cls = _neuron_class(sinabs, "speck", ("LIF",))
-    return _vendor_readout(program, spikes, cls, "speck_simulator")
+    value = spikes.transpose(0, 1)
+    with torch.no_grad():
+        for layer in program["layers"]:
+            if layer["kind"] in NEURON_KINDS:
+                lif = _sinabs_layer(sinabs, layer, value.dtype, value.device)
+                value = lif(value)
+            else:
+                value = _weighted(layer["params"]["weight"], value)
+    readout = value.mean(dim=1)
+    return {
+        "readout": np.asarray(readout.detach().cpu()),
+        "path": "speck_simulator",
+    }
+
+
+def _rockpool_neuron_cls() -> Any:
+    """Import Rockpool's ``LIFNeuronTorch`` or raise a named error."""
+    try:
+        mod = import_module("rockpool.nn.modules.torch")
+    except ImportError as exc:
+        raise BackendUnavailableError(
+            "xylo", "rockpool[torch] is required for LIFNeuronTorch"
+        ) from exc
+    cls = getattr(mod, "LIFNeuronTorch", None)
+    if cls is None:
+        raise BackendUnavailableError(
+            "xylo", "installed rockpool exposes no LIFNeuronTorch"
+        )
+    return cls
 
 
 def rockpool_run(program: Dict[str, Any], spikes: Any) -> Dict[str, Any]:
     """Execute a lowered linear program on the Rockpool / Xylo simulator.
 
-    Xylo is SynSense's low-power LIF fabric; this runs the lowered chain on
-    the Rockpool software simulator. The path names the simulator so a result
-    is never read as an on-chip measurement.
+    Verified against ``rockpool==3.1.0``: ``LIFNeuronTorch`` consumes the full
+    ``[batch, time, features]`` tensor in one call (preserving per-item batch
+    state) and applies subtractive reset. The path names the simulator so a
+    result is never read as an on-chip measurement.
     """
-    rockpool = require("rockpool", "xylo")
-    cls = _neuron_class(rockpool, "xylo", ("LIF", "TorchLIF", "LIFTorch"))
-    return _vendor_readout(program, spikes, cls, "xylo_simulator")
+    require("rockpool", "xylo")
+    cls = _rockpool_neuron_cls()
+    value = spikes.transpose(0, 1)
+    with torch.no_grad():
+        for layer in program["layers"]:
+            if layer["kind"] in NEURON_KINDS:
+                size = int(layer["size"])
+                tau = _tau_from_decay(layer["params"]["decay"])
+                thr = (
+                    float("inf")
+                    if layer["kind"] == "LI"
+                    else float(layer["params"]["v_threshold"])
+                )
+                lif = cls(
+                    shape=(size,),
+                    tau_mem=torch.full(
+                        (size,), tau, dtype=value.dtype, device=value.device
+                    ),
+                    threshold=torch.full(
+                        (size,), thr, dtype=value.dtype, device=value.device
+                    ),
+                    dt=1.0,
+                )
+                lif.reset_state()
+                result = lif(value)
+                value = result[0] if isinstance(result, tuple) else result
+            else:
+                value = _weighted(layer["params"]["weight"], value)
+    readout = value.mean(dim=1)
+    return {
+        "readout": np.asarray(readout.detach().cpu()),
+        "path": "xylo_simulator",
+    }
 
 
 def spinnaker2_run(program: Dict[str, Any], spikes: Any) -> Dict[str, Any]:

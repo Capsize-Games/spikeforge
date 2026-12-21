@@ -78,7 +78,7 @@ def apply_lif(node: Any, x: torch.Tensor, state: Any) -> Result:
     spike, stored = fire(
         membrane,
         as_tensor(node.v_threshold, x),
-        as_tensor(node.v_reset, x),
+        as_tensor(getattr(node, "v_reset", 0.0), x),
         x,
     )
     return spike, stored, membrane
@@ -95,7 +95,7 @@ def apply_if(node: Any, x: torch.Tensor, state: Any) -> Result:
     spike, stored = fire(
         membrane,
         as_tensor(node.v_threshold, x),
-        as_tensor(node.v_reset, x),
+        as_tensor(getattr(node, "v_reset", 0.0), x),
         x,
     )
     return spike, stored, membrane
@@ -134,7 +134,7 @@ def apply_cuba(node: Any, x: torch.Tensor, state: Any) -> Result:
     spike, stored = fire(
         membrane,
         as_tensor(node.v_threshold, x),
-        as_tensor(node.v_reset, x),
+        as_tensor(getattr(node, "v_reset", 0.0), x),
         x,
     )
     return spike, (syn, stored), membrane

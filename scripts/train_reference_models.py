@@ -93,6 +93,11 @@ def _add_selection_args(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="torch CPU threads; defaults to torch's own choice",
     )
+    parser.add_argument(
+        "--device",
+        default="cpu",
+        help="torch device (e.g. 'cpu' or 'cuda')",
+    )
 
 
 def _add_action_args(parser: argparse.ArgumentParser) -> None:
@@ -179,8 +184,10 @@ def _train_and_write(
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    hardware = _hardware()
-    records = [_train(reference, out) for reference in selected]
+    hardware = _hardware(device=args.device)
+    records = [
+        _train(reference, out, device=args.device) for reference in selected
+    ]
     _write_results(records, hardware, out)
     if args.publish:
         _publish(records, out)

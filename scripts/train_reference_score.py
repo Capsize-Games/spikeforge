@@ -29,18 +29,21 @@ def _digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _hardware() -> Dict[str, Any]:
+def _hardware(device: str = "cpu") -> Dict[str, Any]:
     """Describe the machine well enough for a reader to calibrate timings."""
     import torch
 
-    return {
-        "device": "cpu",
+    info: Dict[str, Any] = {
+        "device": device,
         "processor": platform.processor() or platform.machine(),
         "platform": platform.platform(),
         "python": platform.python_version(),
         "torch": torch.__version__,
         "torch_threads": torch.get_num_threads(),
     }
+    if device.startswith("cuda") and torch.cuda.is_available():
+        info["gpu"] = torch.cuda.get_device_name(0)
+    return info
 
 
 def _score_batches(engine: Any, batches: Any) -> Dict[str, Any]:
@@ -159,11 +162,13 @@ def _build_record(
     train_seconds: float,
     scored: Dict[str, Any],
     checkpoint: Path,
+    device: str = "cpu",
 ) -> Dict[str, Any]:
     """Assemble the JSON-ready result record for one trained config."""
     last = history[-1]
     record = _reference_fields(reference)
     record.update(
+        device=device,
         final_loss=round(float(last["loss"]), 4),
         train_seconds=round(train_seconds, 1),
         checkpoint=str(checkpoint.relative_to(REPO_ROOT)),
@@ -184,16 +189,18 @@ def _print_train_summary(name: str, record: Dict[str, Any]) -> None:
     )
 
 
-def _train(reference: Reference, out: Path) -> Dict[str, Any]:
+def _train(
+    reference: Reference, out: Path, device: str = "cpu"
+) -> Dict[str, Any]:
     """Train one configuration, score it, and persist its checkpoint."""
-    engine = _engine_for(reference)
+    engine = _engine_for(reference, device=device)
     _use_full_event_epoch(engine, reference.dataset)
     _shrink_progress_evaluation(engine, reference.dataset)
     history, train_seconds = _run_training(engine, reference.name)
     scored = _full_test_accuracy(engine, reference.dataset)
     checkpoint = _save_checkpoint(engine, reference, history, out)
     record = _build_record(
-        reference, history, train_seconds, scored, checkpoint
+        reference, history, train_seconds, scored, checkpoint, device=device
     )
     _print_train_summary(reference.name, record)
     return record

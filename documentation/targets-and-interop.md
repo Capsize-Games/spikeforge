@@ -184,16 +184,22 @@ different target.
 > why each boundary below exists and what it implies for a user.
 
 - **Availability, not capability.** The in-process `reference` target is
-  always available. `norse` and `lava_loihi2` now have executable backends
-  (WS-B) that compile and run when their extras are installed; without the SDK
-  they report `available: false` and `run` returns `status: "unavailable"`.
-  `spinnaker2`, `speck`, and `xylo` remain declarative placeholders.
+  always available. `norse`, `lava_loihi2`, `speck` (`sinabs==3.1.3`), and
+  `xylo` (`rockpool[torch]==3.1.0`) have executable software-simulator backends
+  when their optional extras are installed; without the SDK they report
+  `available: false` and `run` returns `status: "unavailable"`. Note that
+  `rockpool`'s `LIFNeuronTorch` uses subtractive reset while `sinabs`'s `LIF`
+  uses zero reset (`MembraneReset`). `spinnaker2` (`py-spinnaker2`) is
+  GitLab-only with `git+` dependencies and `nir<=1.0.4` / `numpy<=2.3.4` pins,
+  so it has no PyPI optional extra and reports `unavailable` unless installed
+  separately from GitLab.
 - **Substitutions are executed.** The declared mapping stays the source of
   truth; the rewrite executor (WS-B) applies it and reports a post-rewrite
   drift check.
-- **No on-device measurement.** `reference`, `norse`, and `lava_loihi2` compile
-  and run, but no physical device is attached, so hardware timing and energy
-  are not measured.
+- **No on-device measurement.** Every simulator backend sets `estimate: true`
+  and names its simulator path (`norse_simulator`, `speck_simulator`,
+  `xylo_simulator`, `spinnaker2_simulator`). No physical neuromorphic chip or
+  board is probed, so hardware timing and energy remain estimates.
 - **Graph exchange uses NIR's node vocabulary.** Import/export round-trips a
   graph in this project's version-stamped JSON envelope, and `nirtorch`
   extraction of third-party PyTorch modules ships in WS-F.

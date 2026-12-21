@@ -15,9 +15,10 @@ def _markdown_row(record: Dict[str, Any]) -> str:
 
 def _markdown_footer(hardware: Dict[str, Any]) -> str:
     """Return the hardware footer line for the results table."""
+    accel = hardware.get("gpu") or "CPU only"
     return (
         f"Hardware: {hardware['processor']}, "
-        f"{hardware['torch_threads']} torch threads, CPU only. "
+        f"{hardware['torch_threads']} torch threads, {accel}. "
         f"Python {hardware['python']}, torch {hardware['torch']}."
     )
 

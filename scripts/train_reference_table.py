@@ -40,7 +40,7 @@ class Reference:
             f"--only {self.name}"
         )
 
-    def engine_kwargs(self) -> Dict[str, Any]:
+    def engine_kwargs(self, device: str = "cpu") -> Dict[str, Any]:
         """Return the TrainingEngine arguments for this configuration."""
         return {
             "dataset": self.dataset,
@@ -53,7 +53,7 @@ class Reference:
             "subset": self.subset,
             "lr": self.lr,
             "seed": self.seed,
-            "device": "cpu",
+            "device": device,
             "topology_params": dict(self.topology_params),
         }
 
@@ -104,6 +104,26 @@ REFERENCES = (
         epochs=3,
         num_steps=25,
         note="Fashion-MNIST: same shape, a harder ten-class problem.",
+    ),
+    Reference(
+        name="fashion-conv-net",
+        dataset="fashion",
+        topology="conv_net",
+        epochs=5,
+        num_steps=25,
+        lr=2e-3,
+        topology_params={"surrogate": "atan"},
+        note="Convolutional LIF on Fashion-MNIST with ATan surrogate.",
+    ),
+    Reference(
+        name="kmnist-conv-net",
+        dataset="kmnist",
+        topology="conv_net",
+        epochs=5,
+        num_steps=25,
+        lr=2e-3,
+        topology_params={"surrogate": "atan"},
+        note="Convolutional LIF on Kuzushiji-MNIST with ATan surrogate.",
     ),
     Reference(
         name="dvs128-gesture-conv-net",
