@@ -67,7 +67,8 @@ dashboard's Hub panel.
 </footer>
 <script>
 document.addEventListener("click", function (ev) {
-  var el = ev.target && ev.target.closest ? ev.target.closest("[data-track-download]") : null;
+  var t = ev.target;
+  var el = t && t.closest ? t.closest("[data-track-download]") : null;
   if (el && el.dataset.trackDownload && window.capsizeCount) {
     window.capsizeCount("/hub/download/" + el.dataset.trackDownload);
   }

@@ -57,7 +57,7 @@ dependencies = [
     "pydantic>=2.5",
     "spikeforge~=0.6.3",
     "spikeforge-targets~=0.2.4",
-    "spikeforge-hub~=0.5.2",
+    "spikeforge-hub~=0.5.3",
     "spikeforge-serve~=0.2.7",
 ]
 
