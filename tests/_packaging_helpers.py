@@ -69,6 +69,8 @@ _EXPECTED_TARGETS_EXTRAS = {
     "dev",
     "norse",
     "lava",
+    "speck",
+    "xylo",
 }
 _EXPECTED_TARGETS_DEPS = {
     "numpy>=1.26",

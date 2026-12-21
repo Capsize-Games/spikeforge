@@ -29,6 +29,13 @@ BACKEND_CAPABILITIES: Mapping[str, Tuple[str, ...]] = {
     "spinnaker2": ("Spinnaker2", "SNN", "sim"),
 }
 
+#: Backend name -> ``(submodule, attrs)`` fallback probed only on real
+#: packages (those with ``__path__``), because Rockpool 3.x lazy-loads its
+#: PyTorch neuron modules instead of attaching them to the top-level package.
+BACKEND_SUBMODULES: Mapping[str, Tuple[str, Tuple[str, ...]]] = {
+    "xylo": ("nn.modules.torch", ("LIFNeuronTorch", "LIFTorch")),
+}
+
 
 def module_available(name: str) -> bool:
     """Return True when ``name`` can be imported in this environment."""
@@ -65,7 +72,16 @@ def backend_available(name: str) -> bool:
     capabilities = BACKEND_CAPABILITIES.get(name)
     if not capabilities:
         return module_available(module)
-    return module_with_capability(module, capabilities)
+    if module_with_capability(module, capabilities):
+        return True
+    fallback = BACKEND_SUBMODULES.get(name)
+    if fallback is None or not module_available(module):
+        return False
+    loaded = import_module(module)
+    if not hasattr(loaded, "__path__"):
+        return False
+    sub_name, sub_attrs = fallback
+    return module_with_capability(f"{module}.{sub_name}", sub_attrs)
 
 
 def version(name: str) -> Optional[str]:

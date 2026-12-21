@@ -90,6 +90,36 @@ _PROVENANCE: Dict[str, DatasetProvenance] = {
         ),
         source="IBM DvsGesture README (data.brainchip.com mirror)",
     ),
+    "shd": DatasetProvenance(
+        license="CC-BY-4.0",
+        attribution=(
+            "Spiking Heidelberg Digits: Cramer, B., Stradmann, Y., Schemmel, "
+            "J., and Zenke, F. \"The Heidelberg Spiking Data Sets for the "
+            'Systematic Evaluation of Spiking Neural Networks", IEEE TNNLS '
+            "33, 2744-2757 (2022). doi:10.1109/TNNLS.2020.3044364"
+        ),
+        source="zenkelab.org/resources/spiking-heidelberg-datasets-shd",
+    ),
+    "msl": DatasetProvenance(
+        license="CC-BY-4.0",
+        attribution=(
+            "NASA MSL (Curiosity) telemetry: Hundman, K. et al. \"Detecting "
+            "Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic "
+            'Thresholding", ACM SIGKDD 2018 (doi:10.1145/3219819.3219845). '
+            "CSV redistribution: Zenodo record 12769004 (CC-BY-4.0)."
+        ),
+        source="zenodo.org/records/12769004 (CC-BY-4.0); NASA JPL Telemanom",
+    ),
+    "smap": DatasetProvenance(
+        license="CC-BY-4.0",
+        attribution=(
+            "NASA SMAP spacecraft telemetry: Hundman, K. et al. \"Detecting "
+            "Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic "
+            'Thresholding", ACM SIGKDD 2018 (doi:10.1145/3219819.3219845). '
+            "CSV redistribution: Zenodo record 12769004 (CC-BY-4.0)."
+        ),
+        source="zenodo.org/records/12769004 (CC-BY-4.0); NASA JPL Telemanom",
+    ),
     "ssc": DatasetProvenance(
         license="CC-BY-4.0",
         attribution=(

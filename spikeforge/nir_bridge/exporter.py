@@ -13,6 +13,7 @@ only be type-inferred once a concrete input shape is known.
 streaming over JSON; it accepts either a spec or an already-built graph.
 """
 
+import inspect
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from spikeforge.nir_bridge.jsonable import node_params
@@ -31,7 +32,10 @@ def to_nir(spec: TopologySpec, module: Optional[Any] = None) -> Any:
     nodes, edges = build_plan(spec, module)
     graph_cls = require_node("NIRGraph", "graph")
     node_map = {mapping.name: mapping.node for mapping in nodes}
-    return graph_cls(node_map, list(edges), type_check=False)
+    params = inspect.signature(graph_cls).parameters
+    if "type_check" in params:
+        return graph_cls(node_map, list(edges), type_check=False)
+    return graph_cls(node_map, list(edges))
 
 
 def _is_delay(node: Optional[Any]) -> bool:

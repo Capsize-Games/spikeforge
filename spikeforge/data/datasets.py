@@ -84,6 +84,12 @@ _REGISTRY: Dict[str, DatasetSpec] = {
         "cifar10_dvs", 10, "CIFAR10-DVS converted object events", "event",
         tonic_class="CIFAR10DVS", splits={"train": {}},
     ),
+    "shd": DatasetSpec(
+        "shd", 20, "Spiking Heidelberg Digits (20 classes)", "event",
+        tonic_class="SHD",
+        splits={"train": {"train": True}, "test": {"train": False}},
+        native_reader=hsd_reader.HSD,
+    ),
     "ssc": DatasetSpec(
         "ssc", 35, "Spiking Speech Commands (35 classes)", "event",
         tonic_class="SSC",

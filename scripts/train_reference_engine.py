@@ -55,7 +55,7 @@ def _is_event(dataset: str) -> bool:
     return dataset_modality(dataset) == "event"
 
 
-def _engine_for(reference: Reference) -> Any:
+def _engine_for(reference: Reference, device: str = "cpu") -> Any:
     """Build the engine the dataset's modality selects.
 
     Branching on the registry's ``modality`` rather than on the dataset name
@@ -64,10 +64,10 @@ def _engine_for(reference: Reference) -> Any:
     if _is_event(reference.dataset):
         from spikeforge.training.event_engine import EventTrainingEngine
 
-        return EventTrainingEngine(**reference.engine_kwargs())
+        return EventTrainingEngine(**reference.engine_kwargs(device=device))
     from spikeforge import TrainingEngine
 
-    return TrainingEngine(**reference.engine_kwargs())
+    return TrainingEngine(**reference.engine_kwargs(device=device))
 
 
 def _use_full_event_epoch(engine: Any, dataset: str) -> Optional[int]:

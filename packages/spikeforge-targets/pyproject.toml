@@ -69,6 +69,15 @@ norse = [
 lava = [
     "lava-nc",
 ]
+speck = [
+    "sinabs",
+]
+xylo = [
+    "rockpool[torch]",
+]
+# py-spinnaker2 is GitLab-only (https://gitlab.com/spinnaker2/py-spinnaker2)
+# with git+ dependencies (PACMAN2, SpiNNMan2) and nir<=1.0.4 / numpy<=2.3.4
+# pins, so it cannot be declared as a PyPI optional extra.
 
 [project.scripts]
 spikeforge-energy = "spikeforge_targets.energy.cli:main"

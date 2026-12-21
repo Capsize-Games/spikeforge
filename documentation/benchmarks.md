@@ -23,8 +23,12 @@ script.
 | `mnist-recurrent-net` | mnist | `recurrent_net` | **92.46%** | 3 | 25 | 54.8 s |
 | `fashion-fc-legacy` | fashion | `fc_legacy` | **75.55%** | 3 | 25 | 62.2 s |
 | `kmnist-fc-legacy` | kmnist | `fc_legacy` | **70.79%** | 3 | 25 | 49.3 s |
+| `fashion-conv-net` | fashion | `conv_net` | **83.9%** | 5 | 25 | 140.3 s |
+| `kmnist-conv-net` | kmnist | `conv_net` | **86.43%** | 5 | 25 | 145.5 s |
+| `shd-conv1d-cuba` | shd | `conv1d_cuba` | **68.11%** | 35 | 40 | 167.6 s |
+| `telemetry-anomaly-delta` | msl | `delta_lif_mlp` | **83.84%** (F1 0.2741, bal. 58.82%) | 40 | 25 | 8.7 s |
 
-Hardware: x86_64, 12 torch threads, CPU only. Python 3.13.5, torch 2.14.0+cpu.
+Hardware: original 6 rows on x86_64, 12 torch threads, CPU only (Python 3.13.5, torch 2.14.0+cpu). `fashion-conv-net`, `kmnist-conv-net`, and `shd-conv1d-cuba` trained on NVIDIA GeForce RTX 5080 (Python 3.12.13, torch 2.16.0+cu132); `telemetry-anomaly-delta` trained on CPU (8 threads).
 
 Accuracy is measured on the **complete** held-out test split, not a sample of
 it. `TrainingEngine.evaluate()` deliberately scores four cached batches of

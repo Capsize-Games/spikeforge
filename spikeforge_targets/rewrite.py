@@ -12,6 +12,7 @@ reference interpreter alongside the original and the measured drift is folded
 into the report, so a lossy substitution is quantified rather than hidden.
 """
 
+import inspect
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from spikeforge.nir_bridge import api
@@ -104,7 +105,9 @@ def _rewire(
 def _new_graph(nodes: Mapping[str, Any], edges: Sequence[Any]) -> Any:
     """Return a fresh, unchecked NIR graph from ``nodes`` and ``edges``."""
     cls = api.node_class("NIRGraph")
-    return cls(dict(nodes), list(edges), type_check=False)
+    if "type_check" in inspect.signature(cls).parameters:
+        return cls(dict(nodes), list(edges), type_check=False)
+    return cls(dict(nodes), list(edges))
 
 
 def _accumulator() -> Dict[str, Any]:

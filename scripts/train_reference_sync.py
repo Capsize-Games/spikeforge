@@ -65,10 +65,11 @@ def _catalog_fields(
 
 def _catalog_notes(record: Dict[str, Any], reference: Reference) -> str:
     """Return the human-readable reproduction note for a catalog entry."""
+    device = str(record.get("device", "cpu")).upper()
     return (
         f"Trained by this project on the full {record['dataset']} "
         f"training split: {record['epochs']} epochs, "
-        f"{record['num_steps']} time steps, seed {record['seed']}, CPU. "
+        f"{record['num_steps']} time steps, seed {record['seed']}, {device}. "
         f"Scores {record['test_accuracy']}% on all "
         f"{record['test_samples']} held-out samples. A reference "
         f"configuration with stock hyperparameters, not a tuned attempt "

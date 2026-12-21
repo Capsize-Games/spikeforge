@@ -11,10 +11,13 @@ synaptic current. With zero-order hold the synaptic input gain is
 exactly one and matches snnTorch's ``syn = alpha * syn + input``.
 """
 
+import inspect
 from math import exp
 from typing import Any, Dict, Mapping
 
 import numpy as np
+
+from spikeforge.nir_bridge import api
 
 
 def _scalar(value: Any) -> np.ndarray:
@@ -22,15 +25,33 @@ def _scalar(value: Any) -> np.ndarray:
     return np.array(float(value), dtype=np.float32)
 
 
+def _accepts_kwarg(node_name: str, kwarg: str) -> bool:
+    """Return True when the installed ``nir.<node_name>`` accepts ``kwarg``.
+
+    ``sinabs==3.1.3`` pins ``nir<=1.0.4``, whose ``LIF``/``CubaLIF`` do not
+    accept ``v_reset``; ``nir>=1.0.8`` does. Checking once lets graphs export
+    cleanly on both releases.
+    """
+    cls = api.node_class(node_name)
+    if cls is None:
+        return True
+    try:
+        return kwarg in inspect.signature(cls).parameters
+    except (TypeError, ValueError):
+        return True
+
+
 def lif_kwargs(params: Mapping[str, Any]) -> Dict[str, Any]:
     """Return ``nir.LIF`` keyword arguments for canonical ``params``."""
-    return {
+    kwargs: Dict[str, Any] = {
         "tau": _scalar(params["tau_mem"]),
         "r": _scalar(params["R"]),
         "v_leak": _scalar(params["v_leak"]),
         "v_threshold": _scalar(params["v_threshold"]),
-        "v_reset": _scalar(params["v_reset"]),
     }
+    if _accepts_kwarg("LIF", "v_reset"):
+        kwargs["v_reset"] = _scalar(params["v_reset"])
+    return kwargs
 
 
 def li_kwargs(params: Mapping[str, Any]) -> Dict[str, Any]:
@@ -47,12 +68,14 @@ def cuba_kwargs(params: Mapping[str, Any]) -> Dict[str, Any]:
     tau_syn = float(params["tau_syn"])
     dt = float(params.get("dt", 1.0))
     decay = exp(-dt / tau_syn)
-    return {
+    kwargs: Dict[str, Any] = {
         "tau_syn": _scalar(tau_syn),
         "tau_mem": _scalar(params["tau_mem"]),
         "r": _scalar(params["R"]),
         "v_leak": _scalar(params["v_leak"]),
         "v_threshold": _scalar(params["v_threshold"]),
-        "v_reset": _scalar(params["v_reset"]),
         "w_in": _scalar(1.0 / (1.0 - decay)),
     }
+    if _accepts_kwarg("CubaLIF", "v_reset"):
+        kwargs["v_reset"] = _scalar(params["v_reset"])
+    return kwargs

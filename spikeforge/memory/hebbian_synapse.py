@@ -26,6 +26,11 @@ class HebbianSynapse:
         self._weight = torch.zeros(in_features, 0, device=self._device)
 
     @property
+    def weight(self) -> torch.Tensor:
+        """Return the current synaptic weight matrix ``[in, out]``."""
+        return self._weight
+
+    @property
     def out_features(self) -> int:
         """Return how many classes have been taught so far."""
         return self._weight.size(1)

@@ -1,0 +1,118 @@
+{
+  "name": "shd-conv1d-cuba",
+  "license": "BSD-3-Clause",
+  "params": 31444,
+  "input_shape": [
+    1,
+    140
+  ],
+  "num_steps": 40,
+  "spec": {
+    "input": "conv1",
+    "output": "out",
+    "stages": [
+      {
+        "name": "conv1",
+        "kind": "conv1d",
+        "params": {
+          "in_channels": 1,
+          "out_channels": 8,
+          "kernel_size": 7,
+          "stride": 5,
+          "padding": 1
+        }
+      },
+      {
+        "name": "syn1",
+        "kind": "synaptic",
+        "params": {
+          "alpha": 0.8,
+          "beta": 0.92,
+          "surrogate": "atan"
+        }
+      },
+      {
+        "name": "flatten",
+        "kind": "flatten",
+        "params": {}
+      },
+      {
+        "name": "fc1",
+        "kind": "linear",
+        "params": {
+          "in_features": 224,
+          "out_features": 128
+        }
+      },
+      {
+        "name": "syn2",
+        "kind": "synaptic",
+        "params": {
+          "alpha": 0.8,
+          "beta": 0.95,
+          "surrogate": "atan"
+        }
+      },
+      {
+        "name": "fc2",
+        "kind": "linear",
+        "params": {
+          "in_features": 128,
+          "out_features": 20
+        }
+      },
+      {
+        "name": "out",
+        "kind": "synaptic",
+        "params": {
+          "alpha": 0.8,
+          "beta": 0.95,
+          "surrogate": "atan"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "conv1",
+        "target": "syn1",
+        "delayed": false
+      },
+      {
+        "source": "syn1",
+        "target": "flatten",
+        "delayed": false
+      },
+      {
+        "source": "flatten",
+        "target": "fc1",
+        "delayed": false
+      },
+      {
+        "source": "fc1",
+        "target": "syn2",
+        "delayed": false
+      },
+      {
+        "source": "syn2",
+        "target": "fc2",
+        "delayed": false
+      },
+      {
+        "source": "fc2",
+        "target": "out",
+        "delayed": false
+      }
+    ]
+  },
+  "measured": {
+    "test_accuracy": 68.11,
+    "test_samples": 2264,
+    "train_seconds": 167.6
+  },
+  "training": {
+    "dataset": "shd",
+    "epochs": 35,
+    "seed": 0,
+    "device": "NVIDIA GeForce RTX 5080"
+  }
+}

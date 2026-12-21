@@ -27,6 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = REPO_ROOT / "spikeforge_hub" / "models.json"
 WEIGHTS_DIR = REPO_ROOT / "spikeforge_hub" / "weights"
 DEFAULT_OUT = REPO_ROOT / "build" / "hf_staging"
+DEFAULT_ARTIFACTS = REPO_ROOT / "build" / "reference_artifacts"
 
 BASE_TAGS = [
     "spiking-neural-network",
@@ -163,9 +164,9 @@ def _render_model_card(entry: dict[str, Any], repo_id: str) -> str:
 
 
 def _stage_entry(
-    entry: dict[str, Any], out_dir: Path, org: str
+    entry: dict[str, Any], out_dir: Path, org: str, artifacts_dir: Path
 ) -> tuple[str, Path]:
-    """Write model card + weight files into ``out_dir/<slug>/``."""
+    """Write model card + weight and companion files into ``out_dir``."""
     slug = _repo_slug(str(entry["id"]))
     repo_id = f"{org}/{slug}"
     target = out_dir / slug
@@ -185,6 +186,10 @@ def _stage_entry(
             sidecar = WEIGHTS_DIR / (stem + suffix)
             if sidecar.is_file():
                 shutil.copy2(sidecar, target / sidecar.name)
+        for suffix in (".nir.json", ".int8.nir.json", ".energy.json"):
+            artifact = artifacts_dir / (stem + suffix)
+            if artifact.is_file():
+                shutil.copy2(artifact, target / artifact.name)
     return repo_id, target
 
 
@@ -206,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--org", default="capsize")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--artifacts", type=Path, default=DEFAULT_ARTIFACTS)
     parser.add_argument(
         "--upload",
         action="store_true",
@@ -231,7 +237,9 @@ def main(argv: list[str] | None = None) -> int:
     do_upload = bool(args.upload and not args.dry_run)
 
     for entry in entries:
-        repo_id, folder = _stage_entry(entry, out_dir, args.org)
+        repo_id, folder = _stage_entry(
+            entry, out_dir, args.org, args.artifacts.resolve()
+        )
         if do_upload:
             _upload_staged(repo_id, folder)
             print(f"uploaded {repo_id}")
