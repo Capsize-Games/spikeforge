@@ -217,6 +217,14 @@ Patch. New nir-c-runtime capability profile with
 ops and structural violations with per-node names (#158); quantized-summary
 export (#157); per-kind decision record for NIR-unmappable stages (#159).
 
+## [spikeforge-hub-v0.5.3] - 2026-12-21
+
+Patch. Ship `rsi-search-policy-w1` (plus its `.manifest.json` and `.LICENSE`
+sidecars) in the PyPI wheel by including `weights/*.manifest.json` and
+`weights/*.LICENSE` in `packages/spikeforge-hub/pyproject.toml`, and add
+`scripts/publish_hf_models.py` to stage/publish reference models and cards to
+Hugging Face Hub.
+
 ## [spikeforge-hub-v0.5.2] - 2026-10-14
 
 Patch. All hub HTTP call sites send a `spikeforge-hub` User-Agent, which

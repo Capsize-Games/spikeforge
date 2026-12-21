@@ -122,16 +122,15 @@ jobs:
             "$HETZNER_USER@$HETZNER_HOST" \
             "python3 /opt/spikeforge/scripts/write-dashboard-env.py /opt/spikeforge/.env '$GITHUB_SHA'"
 
-      - name: Require dashboard access token
+      - name: Configure public read-only dashboard access
         env:
           DASHBOARD_TOKEN: ${{ secrets.SPIKEFORGE_DASHBOARD_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$DASHBOARD_TOKEN"
-          printf '%s' "$DASHBOARD_TOKEN" | ssh -i ~/.ssh/deploy_key \
+          ssh -i ~/.ssh/deploy_key \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
             "$HETZNER_USER@$HETZNER_HOST" \
-            'python3 -c '\''import pathlib,sys; p=pathlib.Path("/opt/spikeforge/.env"); key="SPIKEFORGE_DASHBOARD_TOKEN"; value=sys.stdin.read(); lines=[line for line in p.read_text().splitlines() if not line.startswith(key+"=")]; lines.append(key+"="+value); p.write_text("\n".join(lines)+"\n"); p.chmod(0o600)'\'''
+            'python3 -c '\''import pathlib; p=pathlib.Path("/opt/spikeforge/.env"); drop={"SPIKEFORGE_DASHBOARD_TOKEN=","SPIKEFORGE_DASHBOARD_OPEN=","SPIKEFORGE_DASHBOARD_READ_ONLY=","SPIKEFORGE_DASHBOARD_ORIGINS="}; lines=[line for line in p.read_text().splitlines() if not any(line.startswith(k) for k in drop)]; lines+=["SPIKEFORGE_DASHBOARD_OPEN=1","SPIKEFORGE_DASHBOARD_READ_ONLY=1","SPIKEFORGE_DASHBOARD_ORIGINS=https://dash.spikeforge.net"]; p.write_text("\n".join(lines)+"\n"); p.chmod(0o600)'\'''
 
       - name: Report disk capacity without deleting other services' images
         run: |
