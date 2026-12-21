@@ -36,6 +36,9 @@ export interface HubEntryCard {
   size_bytes: number | null;
   topology: string | null;
   input_shape: string | null;
+  dataset?: string | null;
+  test_accuracy?: number | null;
+  trained?: boolean;
   available: boolean;
   reason: string | null;
   cached: boolean;

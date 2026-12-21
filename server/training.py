@@ -158,9 +158,7 @@ class TrainingService:
             concurrency.release()
 
     def adopt(
-        self,
-        checkpoint: str,
-        config: TrainConfig,
+        self, checkpoint: str, config: TrainConfig,
         encode: Optional[EncodeConfig] = None,
     ) -> TrainingEngine:
         """Load a checkpoint, restoring its metric history too."""
@@ -170,29 +168,46 @@ class TrainingService:
         self._history = history if _checkpoint_meta(checkpoint) else []
         return self._engine
 
+    def adopt_checkpoint(
+        self, ckpt: Dict[str, Any], config: TrainConfig,
+        encode: Optional[EncodeConfig] = None, download: bool = True,
+    ) -> TrainingEngine:
+        """Load an in-memory checkpoint dict without touching model storage."""
+        meta = dict(ckpt.get("meta") or {})
+        self._stop.clear()
+        engine = self._make_engine(config, encode, None, meta, download)
+        engine.net.load_state_dict(ckpt["state_dict"])
+        self._engine = engine
+        self._history = list(ckpt.get("history", []))
+        return engine
+
     def save(self, name: str) -> str:
         """Persist the active model together with its metric history."""
         return self._engine.save(name, self._history)
 
     @staticmethod
     def _make_engine(config: TrainConfig, encode: Optional[EncodeConfig],
-                     checkpoint: Optional[str]) -> TrainingEngine:
+                     checkpoint: Optional[str],
+                     meta: Optional[Dict[str, Any]] = None,
+                     download: bool = True) -> TrainingEngine:
         """Build the modality-appropriate engine for the dataset."""
-        meta = _checkpoint_meta(checkpoint)
+        meta = _checkpoint_meta(checkpoint) if meta is None else meta
         dataset = meta.get("dataset") or _dataset_from(config, encode)
         params = _topology_params(config, meta)
-        engine_class = _engine_class(dataset)
-        return engine_class(
+        return _engine_class(dataset)(
             dataset=dataset, hidden=int(meta.get("hidden", config.hidden)),
             beta=float(meta.get("beta", config.beta)), lr=config.lr,
-            epochs=config.epochs, num_steps=config.num_steps,
+            epochs=config.epochs,
+            num_steps=int(meta.get("num_steps", config.num_steps)),
             subset=config.subset, batch_size=config.batch_size,
-            checkpoint=checkpoint, encode=encode, device=config.device,
+            checkpoint=checkpoint, encode=encode,
+            input_mode=meta.get("input_mode"), device=config.device,
             topology=str(meta.get("topology", config.topology)),
             topology_params=dict(params), mode=config.mode,
             amp=config.amp, grad_checkpoint=config.grad_checkpoint,
             bptt_steps=config.bptt_steps, multi_gpu=config.multi_gpu,
             tracking=config.tracking, deterministic=config.deterministic,
+            download=download,
         )
 
     def stop(self) -> None:

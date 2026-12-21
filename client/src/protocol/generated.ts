@@ -73,6 +73,7 @@ export interface ClientMessage {
     | "hub_inspect"
     | "hub_import"
     | "hub_pull"
+    | "hub_load"
     | "bundle_build"
     | "list_pipelines"
     | "save_pipeline"

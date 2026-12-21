@@ -114,8 +114,20 @@
 
 .hub-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 0 8px 8px;
+}
+
+.hub-actions .hub-btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+
+.hub-actions .hub-btn-primary:hover {
+  filter: brightness(1.08);
 }
 
 .hub-note {

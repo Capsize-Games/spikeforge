@@ -21,6 +21,7 @@ interface Props {
   onNew: () => void;
   onLoad: (name: string) => void;
   onSave: (name: string) => void;
+  onOpenHub?: () => void;
   readOnly?: boolean;
 }
 
@@ -38,6 +39,7 @@ export function ModelPanel({
   onNew,
   onLoad,
   onSave,
+  onOpenHub,
   readOnly = false,
 }: Props) {
   const { t } = useI18n();
@@ -120,6 +122,18 @@ export function ModelPanel({
       {tab === "load" && (
         <div className="model-block">
           {readOnly && <p className="arch-note">{t("model.demoDisabled")}</p>}
+          {models.length === 0 && onOpenHub && (
+            <div className="control-row">
+              <button
+                type="button"
+                className="apply small"
+                data-testid="model-open-hub"
+                onClick={onOpenHub}
+              >
+                Browse Model Hub
+              </button>
+            </div>
+          )}
           <div className="control-row">
             <select
               className="text-input"

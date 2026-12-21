@@ -387,6 +387,7 @@ jobs:
             --ignore=tests/test_server_download_ownership.py \
             --ignore=tests/test_server_energy_action.py \
             --ignore=tests/test_server_hub_actions.py \
+            --ignore=tests/test_server_hub_load.py \
             --ignore=tests/test_server_hub_pull.py \
             --ignore=tests/test_server_introspection_actions.py \
             --ignore=tests/test_server_mode_actions.py \

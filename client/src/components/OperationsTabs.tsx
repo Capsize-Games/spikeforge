@@ -54,12 +54,13 @@ export function OperationsTabs({
   actions,
 }: Props) {
   const { t } = useI18n();
+  const readOnly = viewer.state.status?.read_only === true;
 
   return (
     <>
       <TabPanel id="hub" active={active}>
         <div className="tab-col hub-col">
-          <HubPanel hub={hub} />
+          <HubPanel hub={hub} readOnly={readOnly} />
         </div>
       </TabPanel>
 
