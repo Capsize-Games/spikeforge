@@ -118,11 +118,7 @@ jobs:
       - name: Install torch CPU wheels
         run: |
           python -m pip install --upgrade pip
-          if [ "${{ matrix.extra }}" = "norse" ]; then
-            pip install "torch<2.16" torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          else
-            pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          fi
+          pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
 
       - name: Install core + targets + hub + server + io editable
         run: |
@@ -179,11 +175,7 @@ jobs:
       - name: Install torch CPU wheels
         run: |
           python -m pip install --upgrade pip
-          if [ "${{ matrix.extra }}" = "norse" ]; then
-            pip install "torch<2.16" torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          else
-            pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          fi
+          pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
 
       - name: Install core + targets editable
         run: |
@@ -236,11 +228,7 @@ jobs:
       - name: Install torch CPU wheels
         run: |
           python -m pip install --upgrade pip
-          if [ "${{ matrix.extra }}" = "norse" ]; then
-            pip install "torch<2.16" torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          else
-            pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          fi
+          pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
 
       - name: Install core + targets + hub + server editable
         run: |
@@ -353,11 +341,7 @@ jobs:
       - name: Install torch CPU wheels
         run: |
           python -m pip install --upgrade pip
-          if [ "${{ matrix.extra }}" = "norse" ]; then
-            pip install "torch<2.16" torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          else
-            pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
-          fi
+          pip install torch torchvision --index-url ${{ env.TORCH_INDEX_URL }}
 
       - name: Install core + targets + hub + server editable with the extras
         run: |
