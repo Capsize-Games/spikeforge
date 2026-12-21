@@ -234,14 +234,4 @@
 
 .tour-card-foot .apply.small {
   margin-top: 0;
-  background: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  transition:
-    background var(--t-fast),
-    border-color var(--t-fast);
-}
-
-.tour-card-foot .apply.small:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line-soft));
 }

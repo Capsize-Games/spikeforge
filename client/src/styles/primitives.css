@@ -57,6 +57,11 @@
   font-weight: var(--fw-semibold);
 }
 
+.btn.primary:hover:not(:disabled),
+.apply:not(.stop):not(.ghost):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--on-accent));
+}
+
 .btn.danger,
 .apply.stop {
   background: var(--bad);
