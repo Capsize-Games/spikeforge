@@ -66,7 +66,7 @@ export function NetworkActivity({
     : undefined;
 
   return (
-    <div className="panel activity-panel">
+    <div className="panel activity-panel" data-tour="network-activity">
       <PanelHeader title="Network activity" hint={HELP.activity} />
       <div className="raster-stack">
         <RasterCanvas

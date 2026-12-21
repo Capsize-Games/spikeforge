@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   theme: "snn.theme",
   autoPredict: "snn.autoPredict",
   tab: "snn.tab",
+  tourSeen: "snn.tourSeen",
 } as const;
 
 /** Read a persisted JSON object and shallow-merge it over the fallback. */

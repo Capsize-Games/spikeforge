@@ -5,90 +5,85 @@ export const INPUT_LESSONS: TourLesson[] = [
   {
     id: "encoding",
     name: "Spike Encoding",
-    summary: "Turn a static image into spikes and read it back.",
+    summary: "Convert images to spikes and check reconstruction.",
     steps: [
       {
-        title: "Pick the dataset",
+        title: "Pick a dataset",
+        section: "Model & Data",
         body:
-          "Encoding starts from a sample, and the dataset picker " +
-          "chooses which image pool feeds both the viewer and " +
-          "training. Keeping them on the same dataset is what makes " +
-          "the picture you see the same data the network learns.",
+          "Choose which image dataset supplies samples for both the " +
+          "Viewer and training.",
         target: '[data-tour="dataset"]',
       },
       {
         title: "Step through samples",
+        section: "Model & Data",
         body:
-          "Prev/next re-encode the newly selected sample, so the " +
-          "raster and the encoding report always describe the same " +
-          "image. Stepping the index is the quickest way to see how " +
-          "a coding behaves across differently bright digits.",
+          "Use prev/next to switch images. Each step re-encodes the " +
+          "sample and updates the Viewer rasters.",
         target: '[data-tour="sample-index"]',
       },
       {
-        title: "Choose a coding",
+        title: "Choose a coding method",
+        section: "Model & Data",
         body:
-          "Rate, latency, delta, and random each answer 'when does " +
-          "a neuron fire?'. Rate encodes brightness as firing " +
-          "frequency, latency as first-spike timing, delta fires on " +
-          "large changes, and random is the noise baseline.",
+          "Rate maps brightness to firing frequency. Latency encodes " +
+          "brightness as first-spike time. Delta fires on changes. " +
+          "Random is a noise baseline.",
         target: '[data-tour="coding"]',
       },
       {
-        title: "Watch the input",
+        title: "Compare image and spikes",
+        section: "Viewer",
         body:
-          "The centre row shows the raw sample, the current spike " +
-          "frame, and the decoded image. Reading them together is " +
-          "how you judge whether a coding preserves the information " +
-          "the classifier needs.",
+          "Shows the raw image, the current spike frame, and the " +
+          "averaged reconstruction decoded from those spikes.",
         target: '[data-tour="input-raster"]',
       },
       {
-        title: "Read the reconstruction",
+        title: "Check the encoding report",
+        section: "Training & Analysis",
         body:
-          "The encoding report decodes the sample back to an image " +
-          "and reports firing rate, sparsity, and how exact the " +
-          "round-trip is. A poor reconstruction means the code threw " +
-          "away information before the network ever saw it.",
+          "Click ↻ in the Encoding report panel to measure firing rate, " +
+          "sparsity, and reconstruction accuracy for the displayed " +
+          "sample and coding.",
         target: '[data-tour="encoding-report"]',
         absentNote:
-          "The encoding report is in the right-hand analysis " +
-          "column; it appears once the server is connected and a " +
-          "sample is configured.",
+          "Connect to the server, then click ↻ in the Encoding report " +
+          "panel on the Training & Analysis tab.",
       },
     ],
   },
   {
     id: "datasets",
-    name: "Neuromorphic Datasets",
-    summary: "Datasets, sample navigation, and where event data lands.",
+    name: "Datasets & Events",
+    summary: "Switch datasets and compare image vs. event data.",
     steps: [
       {
-        title: "The dataset picker",
+        title: "Select a dataset",
+        section: "Model & Data",
         body:
-          "Every dataset is normalised to 28x28 grayscale and its " +
-          "class count resizes the output layer automatically, so " +
-          "switching datasets cannot silently mismatch the network " +
-          "and its labels.",
+          "Image datasets are resized to 28x28 grayscale and set the " +
+          "output class count automatically. Event datasets require " +
+          "the optional events extra (tonic).",
         target: '[data-tour="dataset"]',
       },
       {
-        title: "Navigate samples",
+        title: "Step through samples",
+        section: "Model & Data",
         body:
-          "Use the sample stepper to move through the dataset. Each " +
-          "move re-encodes the new sample and re-runs the loaded " +
-          "model, keeping the sample, its spikes, and the prediction " +
-          "in sync.",
+          "Prev/next updates the displayed image, its spike train, and " +
+          "the loaded model's prediction together.",
         target: '[data-tour="sample-index"]',
       },
       {
-        title: "Where event data lands",
+        title: "Image vs. event view",
+        section: "Viewer",
         body:
-          "Neuromorphic datasets stream asynchronous ON/OFF events " +
-          "rather than pixels. Pick one (N-MNIST, DVS128 Gesture, " +
-          "CIFAR10-DVS, or Speech Commands) to see the recording's " +
-          "own frame and a polarity-aware raster; the coding controls " +
-          "stay disabled because the sample is already a spike train.",
+          "Image datasets show grayscale pixels and encoded spikes. " +
+          "Event datasets (N-MNIST, DVS128 Gesture, CIFAR10-DVS, SHD, " +
+          "SSC) show ON/OFF polarity frames directly, and coding " +
+          "controls are disabled.",
         target: '[data-tour="input-raster"]',
       },
     ],

@@ -4,196 +4,189 @@ import type { TourLesson } from "./types";
 export const NETWORK_LESSONS: TourLesson[] = [
   {
     id: "snn",
-    name: "Spiking Neural Networks",
-    summary: "Neuron models, educational mode, and the state viewer.",
+    name: "Neuron Models & State",
+    summary: "Pick a neuron model and plot membrane traces.",
     steps: [
       {
-        title: "Choose a neuron model",
+        title: "Choose a neuron type",
+        section: "Model & Data",
         body:
-          "Every spiking stage uses the selected neuron from the " +
-          "registry. leaky is the classic LIF; lapicque, alpha, " +
-          "synaptic, and recurrent change how membrane state " +
-          "evolves, which changes what the traces below should show.",
+          "Applies to every spiking stage on the next training run: " +
+          "leaky (classic LIF), lapicque, alpha, synaptic, or " +
+          "recurrent.",
         target: '[data-tour="neuron"]',
       },
       {
-        title: "Switch to educational mode",
+        title: "Enable educational mode",
+        section: "Top bar",
         body:
-          "Educational mode records per-step membrane, current, and " +
-          "spike traces. Production skips that capture to run " +
-          "leaner, so the trajectory viewer only has data to draw in " +
-          "educational mode.",
+          "Switch from Production to Educational to record per-step " +
+          "membrane potential U[t] and input current I[t]. Production " +
+          "skips capture to run faster.",
         target: '[data-tour="mode-toggle"]',
       },
       {
-        title: "Open the state viewer",
+        title: "Capture neuron state",
+        section: "Viewer",
         body:
-          "The neuron-state panel plots the mean membrane potential " +
-          "U[t] and input current I[t] for one stage at a time. It " +
-          "is the direct window into the dynamics behind a spike.",
+          "In the Neuron state panel, click ↻ to record U[t] and I[t] " +
+          "for the loaded model. Requires Educational mode.",
         target: '[data-tour="trajectory"]',
       },
       {
-        title: "Read membrane and current",
+        title: "Read the trace",
+        section: "Viewer",
         body:
-          "Pick a stage, then follow U[t] against I[t]: the " +
-          "membrane charges while current flows and drops sharply " +
-          "when a spike resets it. That reset is the event the " +
-          "raster across the column is drawing.",
+          "Select a stage to plot mean membrane potential U[t] against " +
+          "input current I[t]. Sharp drops in U[t] mark spike resets.",
         target: '[data-tour="trajectory-chart"]',
         absentNote:
-          "No trajectory is captured yet. In educational mode press " +
-          "the ↻ on the neuron-state panel to record the active " +
-          "model.",
+          "Switch to Educational mode, load a model, then click ↻ in " +
+          "the Neuron state panel.",
       },
     ],
   },
   {
     id: "training",
-    name: "Training SNNs",
-    summary: "Surrogate gradients, the trainer, and live progress.",
+    name: "Training & Surrogates",
+    summary: "Set surrogate gradients and watch live training metrics.",
     steps: [
       {
-        title: "Pick the surrogate",
+        title: "Pick a surrogate gradient",
+        section: "Model & Data",
         body:
-          "Spikes have no useful derivative, so training substitutes " +
-          "the selected surrogate gradient. It shapes the backward " +
-          "pass only; inference runs the true spiking dynamics.",
+          "Spikes have no usable derivative, so training substitutes " +
+          "this smooth curve for backpropagation. Inference still runs " +
+          "discrete spikes.",
         target: '[data-tour="surrogate"]',
       },
       {
-        title: "Inspect the surrogate curve",
+        title: "Plot the derivative",
+        section: "Training & Analysis",
         body:
-          "The surrogate panel plots dS/dU over a fixed range. A " +
-          "sharp peak gives crisp but sparse learning; a wide curve " +
-          "keeps more neurons in the gradient, at the cost of " +
-          "blurring the spike.",
+          "Select a named surrogate and click ↻ to plot dS/dU. Narrow " +
+          "peaks keep gradients sharp; wider curves pass gradients to " +
+          "more neurons.",
         target: '[data-tour="surrogate-curve"]',
         absentNote:
-          "Pick a named surrogate, then press ↻ on the surrogate " +
-          "panel to sample its derivative; the built-in default has " +
-          "no curve to draw.",
+          "Pick a named surrogate in Surrogate derivative and click ↻ " +
+          "to plot it. The built-in default has no plotted curve.",
       },
       {
-        title: "Start the fit",
+        title: "Start or stop training",
+        section: "Model & Data",
         body:
-          "Train builds a fresh network from the current topology, " +
-          "neuron, and surrogate settings, then streams progress " +
-          "back. Stop returns the trainer to idle without discarding " +
-          "earlier history.",
+          "Train model builds a fresh network from the current settings " +
+          "and streams progress. Stop halts training without clearing " +
+          "earlier metrics. Disabled on the public read-only demo.",
         target: '[data-tour="train-controls"]',
       },
       {
-        title: "Watch loss and accuracy",
+        title: "Watch live metrics",
+        section: "Training & Analysis",
         body:
-          "The live readout shows step, epoch, loss, held-out " +
-          "accuracy, and train-batch accuracy. Held-out tracking is " +
-          "what tells you whether the network is generalising or " +
-          "just memorising the subset.",
+          "Shows step, epoch, training loss, and test accuracy as " +
+          "batches finish. Compare train and test accuracy to spot " +
+          "overfitting.",
         target: '[data-tour="training-live"]',
         absentNote:
-          "No run is active yet, so there is no live loss or " +
-          "accuracy. Press Train model and this readout fills in as " +
-          "steps complete.",
+          "No run yet. On a local dashboard, click Train model in " +
+          "Model & Data to populate live metrics.",
       },
     ],
   },
   {
     id: "cnn",
     name: "Spiking CNNs",
-    summary: "Convolutional topologies and the export graph view.",
+    summary: "Convolutional layers and the exported topology graph.",
     steps: [
       {
-        title: "Pick a convolutional topology",
+        title: "Select conv_net",
+        section: "Model & Data",
         body:
-          "A convolutional topology trades the fully-connected " +
-          "hidden layer for conv and pooling stages, which share " +
-          "weights across the image and preserve spatial structure. " +
-          "Select one here to make it the active model for a run.",
+          "conv_net replaces the flat hidden layer with shared " +
+          "convolutional and pooling stages. Load a pretrained " +
+          "conv_net from the Hub to inspect one right away.",
         target: '[data-tour="topology"]',
       },
       {
-        title: "Open the graph viewer",
+        title: "Export the topology graph",
+        section: "Viewer",
         body:
-          "The topology graph draws the active spec: one node per " +
-          "primitive and one edge per connection. It is generated " +
-          "from the same TopologySpec used to build the module, so " +
-          "the picture cannot drift from the network it describes.",
+          "Click ↻ in Topology graph to draw the active model's " +
+          "layers and connections directly from its TopologySpec.",
         target: '[data-tour="nir-graph"]',
       },
       {
-        title: "Read the layers",
+        title: "Inspect conv and pool nodes",
+        section: "Viewer",
         body:
-          "Look for the conv and pooling nodes between input and " +
-          "output. Press ↻ to export the graph for whatever topology " +
-          "is currently configured.",
+          "Trace the path from input through conv and pooling stages " +
+          "to the class readout.",
         target: '[data-tour="nir-graph-view"]',
         absentNote:
-          "No graph is exported yet. Press ↻ on the topology graph " +
-          "panel to summarise the active topology.",
+          "Click ↻ in the Topology graph panel to export the active " +
+          "topology.",
       },
     ],
   },
   {
     id: "recurrent",
     name: "Recurrent SNNs",
-    summary: "Recurrent topologies and delayed edges in the graph.",
+    summary: "Feedback loops and delayed edges across time steps.",
     steps: [
       {
-        title: "Select a recurrent topology",
+        title: "Select recurrent_net",
+        section: "Model & Data",
         body:
-          "A recurrent topology feeds a stage back into itself, " +
-          "giving the network memory across time steps. Pick it " +
-          "here, then export the graph to see how the loop is drawn.",
+          "recurrent_net feeds a spiking layer back into itself across " +
+          "time steps, adding short-term memory. You can also load " +
+          "mnist / recurrent_net from the Hub.",
         target: '[data-tour="topology"]',
       },
       {
-        title: "Find the recurrent edges",
+        title: "Find the feedback edge",
+        section: "Viewer",
         body:
-          "In the graph, a recurrent edge bows out of the column " +
-          "grid, and any dashed edge carries a time delay. Those are " +
-          "the connections that make the model's output depend on " +
-          "its own past.",
+          "Click ↻ in Topology graph to render it. Recurrent loops arc " +
+          "out from the main column, and dashed edges carry a one-step " +
+          "time delay.",
         target: '[data-tour="nir-graph"]',
       },
     ],
   },
   {
     id: "nir",
-    name: "NIR",
-    summary: "Export, validate against the reference, and benchmark.",
+    name: "NIR Export & Benchmarks",
+    summary: "Export NIR, check numerical drift, and time this machine.",
     steps: [
       {
-        title: "Export the graph",
+        title: "Export the NIR graph",
+        section: "Viewer",
         body:
-          "The NIR export flattens the active model into a graph of " +
-          "primitives. Because the same spec renders both the " +
-          "snnTorch module and the graph, an export is a faithful " +
-          "view of the model rather than a separate description.",
+          "Click ↻ in Topology graph to convert the active model into " +
+          "a Neuromorphic Intermediate Representation (NIR) graph.",
         target: '[data-tour="nir-graph"]',
       },
       {
-        title: "Validate the graph",
+        title: "Check numerical drift",
+        section: "Viewer",
         body:
-          "The drift panel re-runs the exported graph from its node " +
-          "parameters alone, with no snnTorch involved, and compares " +
-          "spikes and membranes to the model. It names the worst " +
-          "offending layer, so a failure tells you where to look.",
+          "Click ↻ in NIR drift validation to run the exported graph " +
+          "through the standalone reference interpreter and compare " +
+          "spikes and membrane values layer by layer.",
         target: '[data-tour="nir-validation"]',
         absentNote:
-          "No validation has run yet. Press ↻ on the drift panel to " +
-          "compare the exported graph against the reference " +
-          "interpreter.",
+          "Click ↻ in NIR drift validation to compare the exported " +
+          "graph against the reference interpreter.",
       },
       {
-        title: "Benchmark the machine",
+        title: "Benchmark this machine",
+        section: "Training & Analysis",
         body:
-          "The benchmark times forward and backward passes across " +
-          "topologies and modes on a tiny fixture aimed at your " +
-          "settings. It never runs on its own; press Run benchmark, " +
-          "then compare ms/step and steps/s. The compiled and status " +
-          "columns record whether torch.compile engaged and why it " +
-          "may have fallen back.",
+          "Click Run benchmark to time forward and backward passes on " +
+          "a small fixture. Reports ms/step, steps/s, peak memory, and " +
+          "whether torch.compile engaged.",
         target: '[data-tour="benchmark"]',
       },
     ],

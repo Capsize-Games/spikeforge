@@ -93,6 +93,7 @@ export function NavRail({ tabs, active, busy = {}, onSelect }: Props) {
     <nav
       className={expanded ? "nav-rail expanded" : "nav-rail"}
       aria-label={t("tab.sections")}
+      data-tour="nav-rail"
     >
       {/* The product mark occupies the header's own height, so the navigation
           rows begin level with the workspace below the toolbar. */}

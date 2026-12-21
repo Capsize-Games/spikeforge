@@ -9,20 +9,30 @@ import { IconButton } from "./IconButton";
 interface Props {
   lessons: TourLesson[];
   open: boolean;
+  active?: boolean;
   onToggle: () => void;
   onOpen: (id: string) => void;
 }
 
 /** "Guided tours" header control and the lesson menu it reveals. */
-export function TourLauncher({ lessons, open, onToggle, onOpen }: Props) {
+export function TourLauncher({
+  lessons,
+  open,
+  active = false,
+  onToggle,
+  onOpen,
+}: Props) {
   const { t } = useI18n();
+  const btnClass =
+    !open && !active ? "tour-launch-btn pulse" : "tour-launch-btn";
   return (
-    <div className="tour-launch-wrap">
+    <div className="tour-launch-wrap" data-tour="tour-launcher">
       <IconButton
         icon={GraduationCap}
         label={t("tour.title")}
         onClick={onToggle}
         expanded={open}
+        className={btnClass}
         menu
       />
       <HelpTip text={HELP.tour} />

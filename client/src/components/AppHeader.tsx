@@ -14,6 +14,7 @@ interface Props {
   loaded: ModelLoadedPayload | null;
   dataset: string;
   tourOpen: boolean;
+  tourActive?: boolean;
   onToggleTours: () => void;
   onOpenTour: (id: string) => void;
 }
@@ -33,6 +34,7 @@ export function AppHeader({
   loaded,
   dataset,
   tourOpen,
+  tourActive = false,
   onToggleTours,
   onOpenTour,
 }: Props) {
@@ -50,6 +52,7 @@ export function AppHeader({
         workspace={t(TAB_LABEL_KEYS[active])}
         session={session}
         tourOpen={tourOpen}
+        tourActive={tourActive}
         onToggleTours={onToggleTours}
         onOpenTour={onOpenTour}
       />

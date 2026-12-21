@@ -39,7 +39,7 @@ export const EN = {
   "mode.captureOn": "capture on",
   "mode.captureOff": "capture off",
   "tour.title": "Guided tours",
-  "tour.intro": "One lesson per snnTorch tutorial, right in the dashboard",
+  "tour.intro": "Start with Getting Started, or pick a topic.",
   "section.train": "Train & inspect",
   "section.train.hint": "fit the network, manage checkpoints",
   "pipeline.loading": "Loading pipeline editor…",
