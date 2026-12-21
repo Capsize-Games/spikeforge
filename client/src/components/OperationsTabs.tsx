@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 
 import { EnergyPanel } from "./EnergyPanel";
 import { HubPanel } from "./HubPanel";
+import { LearnPanel } from "./LearnPanel";
 import { TabPanel } from "./TabPanel";
 import { TargetsPanel } from "./TargetsPanel";
 import { useEnergy } from "../hooks/useEnergy";
@@ -40,9 +41,11 @@ interface Props {
   training: Training;
   viewer: Viewer;
   actions: Actions;
+  onOpenHub: () => void;
+  onOpenTours: () => void;
 }
 
-/** The hub, deploy, and pipeline tabs of the dashboard. */
+/** The hub, deploy, pipeline, and learn tabs of the dashboard. */
 export function OperationsTabs({
   active,
   ws,
@@ -52,6 +55,8 @@ export function OperationsTabs({
   training,
   viewer,
   actions,
+  onOpenHub,
+  onOpenTours,
 }: Props) {
   const { t } = useI18n();
   const readOnly = viewer.state.status?.read_only === true;
@@ -124,6 +129,10 @@ export function OperationsTabs({
             onSetEdgeExtract={pipeline.setEdgeExtract}
           />
         </Suspense>
+      </TabPanel>
+
+      <TabPanel id="learn" active={active}>
+        <LearnPanel onOpenHub={onOpenHub} onOpenTours={onOpenTours} />
       </TabPanel>
     </>
   );

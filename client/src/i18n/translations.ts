@@ -23,6 +23,8 @@ export const EN = {
     "Deployment targets, capability report, and energy estimate",
   "tab.pipeline": "Pipeline",
   "tab.pipeline.hint": "Chain saved checkpoints into a DAG and run it",
+  "tab.learn": "Learn",
+  "tab.learn.hint": "Guides on SNNs, models, and use cases",
   "tab.sections": "Dashboard sections",
   "tab.running": "running",
   "nav.expand": "Expand navigation",

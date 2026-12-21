@@ -135,6 +135,10 @@ export default function App() {
         tourActive={tour.lesson !== null}
         onToggleTours={tour.toggleMenu}
         onOpenTour={tour.openLesson}
+        onOpenLearn={() => {
+          tour.closeMenu();
+          tabs.select("learn");
+        }}
       />
 
       <main className="app-main">
@@ -159,6 +163,8 @@ export default function App() {
           training={training}
           viewer={viewer}
           actions={actions}
+          onOpenHub={() => tabs.select("hub")}
+          onOpenTours={tour.toggleMenu}
         />
 
         {viewer.state.error && (

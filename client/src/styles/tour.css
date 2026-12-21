@@ -86,6 +86,13 @@
   color: var(--muted);
 }
 
+.tour-menu-learn {
+  margin-top: 4px;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding-top: 8px;
+}
+
 /* --- full-viewport spotlight dim + unclipped pulsing ring --- */
 .tour-spotlight {
   position: fixed;
