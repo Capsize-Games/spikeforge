@@ -45,12 +45,15 @@ def _download_links(entry: Dict[str, Any]) -> str:
     if not weights:
         return ""
     links = [
-        f'<a href="{WEIGHTS_RAW}{quote(weights)}">download weights</a>'
+        f'<a href="{WEIGHTS_RAW}{quote(weights)}" '
+        f'data-track-download="{html.escape(weights)}">download weights</a>'
     ]
     stem, _, _ = weights.rpartition(".")
     if stem and (WEIGHTS_DIR / (stem + ".manifest.json")).is_file():
+        manifest = stem + ".manifest.json"
         links.append(
-            f'<a href="{WEIGHTS_RAW}{quote(stem + ".manifest.json")}">'
+            f'<a href="{WEIGHTS_RAW}{quote(manifest)}" '
+            f'data-track-download="{html.escape(manifest)}">'
             "manifest</a>"
         )
     return "<br>" + " · ".join(links)

@@ -76,7 +76,7 @@ dependencies = [
 [project.optional-dependencies]
 all = [
     "spikeforge-targets~=0.2.4",
-    "spikeforge-hub~=0.5.2",
+    "spikeforge-hub~=0.5.3",
 ]
 dev = [
     "pytest>=7.0",

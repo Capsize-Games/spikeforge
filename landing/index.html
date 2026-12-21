@@ -251,7 +251,7 @@
       </h1>
       <p data-i18n-html="hero"></p>
 
-      <div class="hero-actions"><a href="https://dash.spikeforge.net/" data-i18n="openDashboard">Open dashboard</a><a href="https://docs.spikeforge.net/" data-i18n="readDocs">Read the docs</a></div>
+      <div class="hero-actions"><a href="https://dash.spikeforge.net/" data-track-event="/cta/dashboard" data-i18n="openDashboard">Open dashboard</a><a href="https://github.com/Capsize-Games/spikeforge-dashboard/releases/latest" data-track-event="/download/desktop">Download Desktop</a><a href="https://docs.spikeforge.net/" data-track-event="/cta/docs" data-i18n="readDocs">Read the docs</a></div>
 
       <div class="pre1" data-i18n-html="pre"></div>
 
@@ -278,17 +278,17 @@
   </div>
 
   <div class="callouts">
-    <a class="callout callout-primary" href="https://dash.spikeforge.net/">
+    <a class="callout callout-primary" href="https://dash.spikeforge.net/" data-track-event="/cta/dashboard">
       <span class="callout-copy"><span class="callout-title" data-i18n="openDashboard">Open dashboard</span><span class="callout-note" data-i18n="openDashboardNote">Train, inspect, and deploy in the browser</span></span><span class="callout-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a class="callout" href="https://docs.spikeforge.net/">
+    <a class="callout" href="https://github.com/Capsize-Games/spikeforge-dashboard/releases/latest" data-track-event="/download/desktop">
+      <span class="callout-copy"><span class="callout-title">Desktop app</span><span class="callout-note">Linux &amp; Windows installers (local CPU engine)</span></span><span class="callout-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="callout" href="https://docs.spikeforge.net/" data-track-event="/cta/docs">
       <span class="callout-copy"><span class="callout-title" data-i18n="readDocs">Read the docs</span><span class="callout-note" data-i18n="readDocsNote">Guides, reference, examples, and plans</span></span><span class="callout-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a class="callout" href="#status">
-      <span class="callout-copy"><span class="callout-title" data-i18n="viewStatus">View project status</span><span class="callout-note" data-i18n="viewStatusNote">See what is ready and what is in progress</span></span><span class="callout-arrow" aria-hidden="true">&darr;</span>
-    </a>
-    <a class="callout" href="https://github.com/Capsize-Games/spikeforge">
-      <span class="callout-copy"><span class="callout-title" data-i18n="viewGitHub">Explore on GitHub</span><span class="callout-note" data-i18n="viewGitHubNote">Source, issues, releases, and contributions</span></span><span class="callout-arrow" aria-hidden="true">&rarr;</span>
+    <a class="callout" href="/hub/" data-track-event="/cta/hub">
+      <span class="callout-copy"><span class="callout-title" data-i18n="modelHub">Model hub</span><span class="callout-note">Trained SNN checkpoints &amp; NIR graphs</span></span><span class="callout-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </div>
 
@@ -522,6 +522,12 @@
   document.addEventListener('visibilitychange', syncMotion);
   syncMotion();
 })();
+document.addEventListener('click', function (ev) {
+  var el = ev.target && ev.target.closest ? ev.target.closest('[data-track-event]') : null;
+  if (el && el.dataset.trackEvent && window.capsizeCount) {
+    window.capsizeCount(el.dataset.trackEvent);
+  }
+});
 </script>
 </body>
 </html>

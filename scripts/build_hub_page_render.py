@@ -65,6 +65,15 @@ spikeforge-hub list</code>, or from the
 dashboard's Hub panel.
 <a href="/privacy/">Privacy policy</a>
 </footer>
+<script>
+document.addEventListener("click", function (ev) {
+  var t = ev.target;
+  var el = t && t.closest ? t.closest("[data-track-download]") : null;
+  if (el && el.dataset.trackDownload && window.capsizeCount) {
+    window.capsizeCount("/hub/download/" + el.dataset.trackDownload);
+  }
+});
+</script>
 </body>
 </html>
 """

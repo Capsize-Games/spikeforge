@@ -11,6 +11,7 @@ on:
       - "landing/**"
       - "spikeforge_hub/models.json"
       - "scripts/build_hub_page.py"
+      - "scripts/build_hub_page_*.py"
       - ".github/workflows/docs-deploy.yml"
   workflow_dispatch:
     inputs:

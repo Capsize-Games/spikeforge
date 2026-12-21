@@ -17,7 +17,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spikeforge-hub"
-version = "0.5.2"
+version = "0.5.3"
 description = "Curated SNN model hub (catalog, cache, download, import) for spikeforge."
 # ``README.md`` and ``LICENSE`` are committed symlinks to the repository-root
 # files, mirroring the core, server, and targets distributions' metadata.
@@ -107,4 +107,6 @@ spikeforge_hub = [
     "CURATION.md",
     "py.typed",
     "weights/*.pt",
+    "weights/*.manifest.json",
+    "weights/*.LICENSE",
 ]

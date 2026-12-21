@@ -10,7 +10,13 @@
         counter.async = true;
         counter.dataset.goatcounter =
           "https://stats.capsize.online/spikeforge/count";
+        counter.setAttribute("data-no-onload", "");
         counter.src = "https://stats.capsize.online/count.js";
+        counter.onload = function () {
+          if (window.capsizeCount) {
+            window.capsizeCount("/dash" + location.pathname);
+          }
+        };
         document.head.appendChild(counter);
       }
     </script>
