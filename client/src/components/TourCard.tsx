@@ -28,6 +28,9 @@ export function TourCard({
     <aside className="tour-card" role="dialog" aria-label={lesson.name}>
       <div className="tour-card-head">
         <span className="tour-card-title">{lesson.name}</span>
+        {step.section && (
+          <span className="tour-card-location">{step.section}</span>
+        )}
         <button
           type="button"
           className="icon-btn tour-card-close"

@@ -26,7 +26,7 @@ import type { ServerMsg } from "./types";
 export default function App() {
   const { config, configRef, patchConfig, replaceConfig } = useEncodeConfig();
   const training = useTraining();
-  const tour = useTour(LESSONS);
+  const tour = useTour(LESSONS, { autoStartId: "welcome" });
   // The open tour step also drives the tab switch, so a step can point at any
   // panel without the lesson files knowing about tabs.
   const tabs = useTabs(tour.step?.target ?? null);
@@ -131,6 +131,7 @@ export default function App() {
         loaded={training.state.loaded}
         dataset={config.dataset}
         tourOpen={tour.menuOpen}
+        tourActive={tour.lesson !== null}
         onToggleTours={tour.toggleMenu}
         onOpenTour={tour.openLesson}
       />

@@ -140,10 +140,8 @@ export const HELP: Record<string, string> = {
     "because a stage that never fires passes no gradient — usually the " +
     "first sign that a coding or beta is misconfigured.",
   tour:
-    "Guided tours open a short lesson per snnTorch tutorial. Each step " +
-    "highlights the controls or panel it is talking about, so the lesson " +
-    "explains the dashboard in place instead of sending you to separate " +
-    "documentation.",
+    "Step-by-step walkthroughs that highlight controls directly in the " +
+    "dashboard. Start with Getting Started or pick a focused topic.",
   targets:
     "Deployment targets from the registry. Each row names its kind, the " +
     "pip extra that would install its SDK, and whether that SDK is " +

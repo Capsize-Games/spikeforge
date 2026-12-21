@@ -21,6 +21,7 @@ interface Props {
   /** Facts already held in App state; unknown values render nothing. */
   session: SessionFacts;
   tourOpen: boolean;
+  tourActive?: boolean;
   onToggleTours: () => void;
   onOpenTour: (id: string) => void;
 }
@@ -39,6 +40,7 @@ export function TopBar({
   workspace,
   session,
   tourOpen,
+  tourActive = false,
   onToggleTours,
   onOpenTour,
 }: Props) {
@@ -56,6 +58,7 @@ export function TopBar({
         <TourLauncher
           lessons={LESSONS}
           open={tourOpen}
+          active={tourActive}
           onToggle={onToggleTours}
           onOpen={onOpenTour}
         />

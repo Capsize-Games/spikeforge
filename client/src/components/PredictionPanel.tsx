@@ -118,7 +118,11 @@ export function PredictionPanel({
         <MismatchBanner compatibility={compatibility} />
       )}
 
-      <div className="panel displayed-sample" data-testid="prediction-panel">
+      <div
+        className="panel displayed-sample"
+        data-testid="prediction-panel"
+        data-tour="prediction"
+      >
         <PanelHeader
           title="Prediction (displayed sample)"
           hint={HELP.inference}

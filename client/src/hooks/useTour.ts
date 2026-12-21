@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { readBool, STORAGE_KEYS, writeBool } from "../storage";
 import {
   clearHighlight,
   findTarget,
@@ -9,7 +10,12 @@ import {
 import type { TourLesson, TourStep } from "../tour/types";
 
 /** How often the target is re-checked while a step is open, in ms. */
-const TARGET_POLL_MS = 400;
+const TARGET_POLL_MS = 200;
+
+interface TourOptions {
+  /** Lesson id to launch automatically on a visitor's first load. */
+  autoStartId?: string;
+}
 
 interface TourState {
   /** Whether the launcher's lesson menu is open. */
@@ -36,8 +42,18 @@ interface TourState {
  * highlight as soon as a gated panel or empty capture renders, and re-applies
  * it if React later rewrites the target node's className.
  */
-export function useTour(lessons: TourLesson[]): TourState {
-  const [activeId, setActiveId] = useState<string | null>(null);
+export function useTour(
+  lessons: TourLesson[],
+  options: TourOptions = {},
+): TourState {
+  const { autoStartId } = options;
+  const [activeId, setActiveId] = useState<string | null>(() => {
+    if (autoStartId === undefined) return null;
+    if (readBool(STORAGE_KEYS.tourSeen, false)) return null;
+    return lessons.some((item) => item.id === autoStartId)
+      ? autoStartId
+      : null;
+  });
   const [stepIndex, setStepIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [missing, setMissing] = useState(false);
@@ -77,18 +93,34 @@ export function useTour(lessons: TourLesson[]): TourState {
   }, [target]);
 
   const openLesson = useCallback((id: string) => {
+    writeBool(STORAGE_KEYS.tourSeen, true);
     setActiveId(id);
     setStepIndex(0);
     setMenuOpen(false);
   }, []);
 
   const closeLesson = useCallback(() => {
+    writeBool(STORAGE_KEYS.tourSeen, true);
     setActiveId(null);
     setStepIndex(0);
   }, []);
 
   const toggleMenu = useCallback(() => setMenuOpen((open) => !open), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  useEffect(() => {
+    if (!menuOpen && activeId === null) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape") return;
+      if (menuOpen) {
+        setMenuOpen(false);
+      } else {
+        closeLesson();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeId, closeLesson, menuOpen]);
 
   const next = useCallback(() => {
     if (lesson === null) return;

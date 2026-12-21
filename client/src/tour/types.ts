@@ -4,6 +4,8 @@
 export interface TourStep {
   /** Short imperative title shown at the top of the card. */
   title: string;
+  /** Workspace or area label shown beside the step counter (e.g. "Viewer"). */
+  section?: string;
   /** One or two sentences explaining what the target does and why. */
   body: string;
   /**
