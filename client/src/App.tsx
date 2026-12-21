@@ -46,10 +46,34 @@ export default function App() {
     connected: ws.connected,
     sendInfer: ws.sendInfer,
   });
-  const hub = useHub({ ws, connected: ws.connected });
+  const pendingHubLoadRef = useRef(false);
+  const hub = useHub({
+    ws,
+    connected: ws.connected,
+    onLoadStart: () => {
+      pendingHubLoadRef.current = true;
+      viewer.setAutoPredict(true);
+      viewer.setModelLoading(true);
+    },
+  });
   const energy = useEnergy({ ws, connected: ws.connected });
   const pipeline = usePipeline();
   handlerRef.current = (msg) => {
+    if (msg.type === "error") {
+      pendingHubLoadRef.current = false;
+    }
+    if (msg.type === "model_loaded" && pendingHubLoadRef.current) {
+      pendingHubLoadRef.current = false;
+      replaceConfig({
+        ...configRef.current,
+        coding: "rate",
+        dataset: msg.payload.dataset,
+        num_steps: msg.payload.num_steps ?? configRef.current.num_steps,
+        sample_index: 0,
+        gain: 1.0,
+      });
+      tabs.select("viewer");
+    }
     viewer.onMessage(msg);
     hub.onMessage(msg);
     energy.onMessage(msg);
@@ -121,6 +145,7 @@ export default function App() {
           connected={ws.connected}
           onPatchConfig={patchConfig}
           onToggleAutoPredict={toggleAutoPredict}
+          onOpenHub={() => tabs.select("hub")}
         />
 
         <OperationsTabs

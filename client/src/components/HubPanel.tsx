@@ -3,6 +3,7 @@ import { useState } from "react";
 import { HELP } from "../helpText";
 import { useI18n } from "../i18n/I18nProvider";
 import { HUB_FRAMEWORKS, HUB_KINDS } from "../hubTypes";
+import type { HubEntryCard as HubEntry } from "../hubTypes";
 import { useHub } from "../hooks/useHub";
 import { HelpTip } from "./HelpTip";
 import { HubDownloadProgress } from "./HubDownloadProgress";
@@ -11,18 +12,34 @@ import { HubVerdictView } from "./HubVerdictView";
 
 type Hub = ReturnType<typeof useHub>;
 
+const LOADABLE_DATASETS = new Set(["mnist", "fashion", "kmnist"]);
+
+function isLoadable(entry: HubEntry): boolean {
+  return (
+    entry.source === "reference" &&
+    typeof entry.dataset === "string" &&
+    LOADABLE_DATASETS.has(entry.dataset)
+  );
+}
+
 interface Props {
   hub: Hub;
+  readOnly?: boolean;
 }
 
 /** The model-hub browser: filters, entry cards, downloads, and imports. */
-export function HubPanel({ hub }: Props) {
+export function HubPanel({ hub, readOnly = false }: Props) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [framework, setFramework] = useState("");
   const [kind, setKind] = useState("");
 
-  const entries = hub.search ? hub.search.results : (hub.list?.entries ?? []);
+  const rawEntries = hub.search
+    ? hub.search.results
+    : (hub.list?.entries ?? []);
+  const entries = [...rawEntries].sort(
+    (a, b) => Number(isLoadable(b)) - Number(isLoadable(a)),
+  );
   const issues = hub.list?.issues ?? [];
   const active = hub.download?.status === "downloading" ? hub.download : null;
 
@@ -115,6 +132,11 @@ export function HubPanel({ hub }: Props) {
         </ul>
       )}
 
+      <div className="hub-search-caption">
+        Click <strong>load &amp; test</strong> on any pretrained image model to
+        run live inference in the Viewer.
+      </div>
+
       {entries.length === 0 ? (
         <div className="panel-note">{t("hub.empty")}</div>
       ) : (
@@ -124,7 +146,10 @@ export function HubPanel({ hub }: Props) {
               key={entry.id}
               entry={entry}
               selected={hub.selected === entry.id}
+              loadable={isLoadable(entry)}
+              readOnly={readOnly}
               onSelect={hub.select}
+              onLoad={hub.loadEntry}
               onDownload={hub.downloadEntry}
               onInspect={hub.inspectEntry}
               onImport={hub.importEntry}

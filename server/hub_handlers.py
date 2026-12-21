@@ -11,7 +11,9 @@ surface a message rather than a traceback or a silent partial load.
 
 from fastapi import WebSocket
 
+from server.demo import read_only
 from server.hub_downloads import ensure_hub_download, ensure_hub_pull
+from server.hub_load import inspect_readonly, load_hub_reference
 from server.hub_messages import (
     send_bundle_built,
     send_hub_download_state,
@@ -106,16 +108,40 @@ async def handle_hub_inspect(
     ws: WebSocket, session: Session, message: ClientMessage
 ) -> None:
     """Emit the structural report for an entry's artifact."""
-    if await reject_if_read_only(
-        ws, session, "hub inspection is disabled on the public demo"
-    ):
+    entry_id = message.name or ""
+    if read_only():
+        try:
+            payload = inspect_readonly(entry_id)
+        except HubError as error:
+            await _error(ws, session, str(error))
+            return
+        if payload is None:
+            await reject_if_read_only(
+                ws, session, "hub inspection is disabled on the public demo"
+            )
+            return
+        await send_hub_inspect(ws, session, payload)
         return
     try:
-        payload = inspect_payload(message.name or "")
+        payload = inspect_payload(entry_id)
     except HubError as error:
         await _error(ws, session, str(error))
         return
     await send_hub_inspect(ws, session, payload)
+
+
+async def handle_hub_load(
+    ws: WebSocket, session: Session, message: ClientMessage
+) -> None:
+    """Load a packaged image reference checkpoint directly into memory."""
+    entry_id = message.name or ""
+    if not entry_id:
+        await _error(ws, session, "hub_load requires a model name")
+        return
+    try:
+        await load_hub_reference(ws, session, entry_id, message.train)
+    except HubError as error:
+        await _error(ws, session, str(error))
 
 
 async def handle_hub_import(
@@ -186,5 +212,7 @@ async def dispatch_hub(
         await handle_bundle_build(ws, session, message)
     elif message.type == "hub_inspect":
         await handle_hub_inspect(ws, session, message)
+    elif message.type == "hub_load":
+        await handle_hub_load(ws, session, message)
     else:
         await handle_hub_import(ws, session, message)

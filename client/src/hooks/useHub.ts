@@ -9,10 +9,11 @@ type WebSocketControls = ReturnType<typeof useWebSocket>;
 interface Options {
   ws: WebSocketControls;
   connected: boolean;
+  onLoadStart?: () => void;
 }
 
 /** Hub catalog actions over the shared hub browser state. */
-export function useHub({ ws, connected }: Options) {
+export function useHub({ ws, connected, onLoadStart }: Options) {
   const { sendHub } = ws;
   const hub = useHubState();
   const {
@@ -104,6 +105,15 @@ export function useHub({ ws, connected }: Options) {
     [sendHub],
   );
 
+  const loadEntry = useCallback(
+    (id: string) => {
+      setSelected(id);
+      onLoadStart?.();
+      sendHub("hub_load", {}, id);
+    },
+    [onLoadStart, sendHub, setSelected],
+  );
+
   useEffect(() => {
     if (!connected) return;
     sendHub("hub_list", {});
@@ -128,5 +138,6 @@ export function useHub({ ws, connected }: Options) {
     importEntry,
     pullEntry,
     buildBundle,
+    loadEntry,
   };
 }

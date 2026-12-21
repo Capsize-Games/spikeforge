@@ -28,7 +28,7 @@ PROTOCOL_ACTIONS = frozenset({
     "targets", "deployment_report", "deploy_run", "energy_report",
     "model_search", "model_diff",
     "hub_list", "hub_search", "hub_download", "hub_cancel",
-    "hub_inspect", "hub_import", "hub_pull",
+    "hub_inspect", "hub_import", "hub_pull", "hub_load",
     "bundle_build",
 }) | PIPELINE_ACTIONS
 

@@ -22,6 +22,7 @@ interface Props {
   connected: boolean;
   onPatchConfig: (patch: Partial<EncodeConfig>) => void;
   onToggleAutoPredict: () => void;
+  onOpenHub?: () => void;
 }
 
 /** The model, viewer, and training tabs of the dashboard. */
@@ -34,6 +35,7 @@ export function WorkspaceTabs({
   connected,
   onPatchConfig,
   onToggleAutoPredict,
+  onOpenHub,
 }: Props) {
   // The configured surrogate drives the curve panel's initial selection.
   const rawSurrogate = training.state.config.topology_params.surrogate;
@@ -72,6 +74,7 @@ export function WorkspaceTabs({
           onSave={actions.saveModel}
           onTrain={actions.train}
           onStopTrain={actions.stopTrain}
+          onOpenHub={onOpenHub}
         />
       </TabPanel>
 

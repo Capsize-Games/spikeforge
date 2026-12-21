@@ -42,6 +42,7 @@ interface Props {
   onSave: (name: string) => void;
   onTrain: () => void;
   onStopTrain: () => void;
+  onOpenHub?: () => void;
 }
 
 /** Input geometry off a frame the server sent, which is [row][column]. */
@@ -87,6 +88,7 @@ export function ModelWorkspace({
   onSave,
   onTrain,
   onStopTrain,
+  onOpenHub,
 }: Props) {
   const { t } = useI18n();
   const selected = datasets.find((d) => d.name === config.dataset);
@@ -106,6 +108,7 @@ export function ModelWorkspace({
           onNew={onNew}
           onLoad={onLoad}
           onSave={onSave}
+          onOpenHub={onOpenHub}
         />
 
         <Section title={t("section.train")} hint={t("section.train.hint")}>
