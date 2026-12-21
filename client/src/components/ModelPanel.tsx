@@ -219,11 +219,9 @@ export function ModelPanel({
             </a>
           </div>
           <p className="arch-note">
-            A portable deployment bundle — everything a runtime needs to load
-            and run this model, with no training code attached. Install it as a
-            standalone command with{" "}
-            <code>spikeforge-serve install &lt;file&gt;.spkf</code>, or serve it
-            with <code>spikeforge-serve serve --bundle &lt;file&gt;.spkf</code>.
+            Standalone bundle:{" "}
+            <code>spikeforge-serve install &lt;file&gt;.spkf</code> or{" "}
+            <code>serve --bundle &lt;file&gt;.spkf</code>.
           </p>
         </div>
       )}

@@ -40,14 +40,9 @@ export function EncodingReportPanel({ report, onRefresh }: Props) {
         </span>
       </div>
 
-      <div className="panel-caption">
-        Tracks the current LEFT encoding controls.
-      </div>
-
       {report === null ? (
         <div className="panel-note">
-          No report yet. Press ↻ to encode the displayed sample and decode it
-          back to an image.
+          Press ↻ to encode and decode this sample.
         </div>
       ) : (
         <>

@@ -74,8 +74,7 @@ export function MetricsPanel({
 
       {!educational && (
         <div className="panel-note">
-          Aggregate metrics need educational mode, which records the
-          per-step spikes they are derived from.{" "}
+          Needs educational mode.{" "}
           <button type="button" className="link" onClick={onSwitchMode}>
             Switch to educational
           </button>
@@ -83,10 +82,7 @@ export function MetricsPanel({
       )}
 
       {educational && metrics === null && (
-        <div className="panel-note">
-          No metrics captured yet. Press ↻ to aggregate the active model's
-          firing rate, sparsity, and inter-spike intervals.
-        </div>
+        <div className="panel-note">Press ↻ to compute stage metrics.</div>
       )}
 
       {educational && metrics !== null && (

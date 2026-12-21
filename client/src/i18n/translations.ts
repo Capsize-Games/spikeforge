@@ -51,8 +51,7 @@ export const EN = {
   "dataset.unavailable": "unavailable (install the events extra)",
   "dataset.events": "events",
   "controls.locked":
-    "Locked to the loaded model so training and inference stay consistent. " +
-    "Click the ✕ on the loaded model tag in the Model panel to start fresh.",
+    "Locked to the loaded model. Unload it to change these settings.",
   "section.encoding": "Encoding",
   "section.encoding.imageHint": "image to spikes",
   "section.encoding.eventHint": "events are already spikes",
@@ -71,9 +70,7 @@ export const EN = {
   "field.device": "Device",
   "model.default": "Default (snnTorch)",
   "model.stageOverrides": "Per-stage neuron overrides (optional)",
-  "model.runNote":
-    "A run builds a fresh network from these settings, so topology, neuron, " +
-    "and surrogate changes apply to the next training run.",
+  "model.runNote": "Changes apply to the next training run.",
   "device.auto": "Auto (pick the faster)",
   "device.unavailable": "GPU (unavailable)",
   "status.connected": "connected",
@@ -100,9 +97,7 @@ export const EN = {
   "model.download": "Download .spkf",
   "model.demoDisabled": "Model loading is disabled on the public demo.",
   "model.unloadTitle": "Unload the current model?",
-  "model.unloadMessage":
-    "Any training since it was last saved will be lost. Save it first if you " +
-    "want to keep it.",
+  "model.unloadMessage": "Unsaved training progress will be lost.",
   "action.load": "Load",
   "action.save": "Save",
   "action.unload": "Unload",
@@ -119,7 +114,7 @@ export const EN = {
   "hub.allFrameworks": "all frameworks",
   "hub.kind": "Filter by kind",
   "hub.allKinds": "all kinds",
-  "hub.empty": "No hub entries loaded. Press ↻ to list the curated catalog.",
+  "hub.empty": "No models loaded. Press ↻ to refresh.",
   "targets.title": "Deployment targets",
   "targets.run": "Compile and run the selected target",
   "targets.refresh": "List deployment targets",
@@ -129,9 +124,7 @@ export const EN = {
   "energy.estimate": "Estimate",
   "energy.estimating": "Estimating…",
   "energy.target": "Energy target",
-  "energy.empty":
-    "No energy estimate yet. Press Estimate to account the configured " +
-    "topology's event-driven operations for the selected target.",
+  "energy.empty": "Press Estimate to compute ops and energy for this target.",
   // --- docked panes ------------------------------------------------------
   "pane.data": "Data & Encoding",
   "pane.network": "Network",

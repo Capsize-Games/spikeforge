@@ -60,8 +60,7 @@ export function DeploymentReportView({ report }: Props) {
 
       {validation === null ? (
         <div className="panel-note">
-          No drift validation in this report; load a model and refresh to
-          compare the reference interpreter against the exported graph.
+          Load a model and refresh to run drift validation.
         </div>
       ) : (
         <>

@@ -59,7 +59,7 @@ export function TrajectoryPanel({
 
       {!educational && (
         <div className="panel-note">
-          Per-step U[t]/I[t] capture is disabled in production mode.{" "}
+          Disabled in production mode.{" "}
           <button type="button" className="link" onClick={onSwitchMode}>
             Switch to educational
           </button>
@@ -67,10 +67,7 @@ export function TrajectoryPanel({
       )}
 
       {educational && trajectory === null && (
-        <div className="panel-note">
-          No trajectory captured yet. Press ↻ to record the active model's
-          membrane and input current.
-        </div>
+        <div className="panel-note">Press ↻ to record membrane state.</div>
       )}
 
       {educational && trajectory !== null && (

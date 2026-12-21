@@ -70,13 +70,10 @@ export function SurrogateCurvePanel({
 
       {value === "" ? (
         <div className="panel-note">
-          The default uses snnTorch's built-in Fast Sigmoid; pick a named
-          surrogate to visualise its derivative.
+          Pick a named surrogate to plot its curve.
         </div>
       ) : shown === null ? (
-        <div className="panel-note">
-          No curve loaded yet. Press ↻ to sample {value}.
-        </div>
+        <div className="panel-note">Press ↻ to plot {value}.</div>
       ) : (
         <>
           <div className="surrogate-chart">
