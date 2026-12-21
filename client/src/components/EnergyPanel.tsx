@@ -63,10 +63,7 @@ function Report({ payload }: { payload: EnergyPayload }) {
       </div>
 
       {report.energy === null ? (
-        <div className="panel-note">
-          energy unavailable for this target. No cost table is declared, so
-          nothing is estimated or fabricated.
-        </div>
+        <div className="panel-note">No cost table for this target.</div>
       ) : (
         <div className="panel-caption">
           energy {energy(report.energy.total_pj)} · dense{" "}

@@ -35,9 +35,7 @@ export function NirGraphPanel({ graph, onRefresh }: Props) {
       </div>
 
       {graph === null ? (
-        <div className="panel-note">
-          No graph exported yet. Press ↻ to summarize the active topology.
-        </div>
+        <div className="panel-note">Press ↻ to draw the topology graph.</div>
       ) : (
         <>
           <div className="panel-caption">

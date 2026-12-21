@@ -21,10 +21,7 @@ function records(run: BackendRunPayload): RewriteRecord[] {
 export function BackendRunPanel({ run }: Props) {
   if (run === null) {
     return (
-      <div className="panel-note">
-        Run the selected target to compile the graph and see an executed
-        result. An absent SDK is reported honestly instead of hidden.
-      </div>
+      <div className="panel-note">Run a target to see results.</div>
     );
   }
 

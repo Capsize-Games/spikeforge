@@ -133,8 +133,7 @@ export function HubPanel({ hub, readOnly = false }: Props) {
       )}
 
       <div className="hub-search-caption">
-        Click <strong>load &amp; test</strong> on any pretrained image model to
-        run live inference in the Viewer.
+        Click <strong>load &amp; test</strong> on any ready model.
       </div>
 
       {entries.length === 0 ? (

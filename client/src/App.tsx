@@ -6,6 +6,7 @@ import { NavRail } from "./components/NavRail";
 import { OperationsTabs } from "./components/OperationsTabs";
 import { StatusBar } from "./components/StatusBar";
 import { TourCard } from "./components/TourCard";
+import { TourSpotlight } from "./components/TourSpotlight";
 import { WorkspaceTabs } from "./components/WorkspaceTabs";
 import { useEncodeConfig } from "./hooks/useEncodeConfig";
 import { useEnergy } from "./hooks/useEnergy";
@@ -180,15 +181,18 @@ export default function App() {
       )}
 
       {tour.lesson && tour.step && (
-        <TourCard
-          lesson={tour.lesson}
-          step={tour.step}
-          stepIndex={tour.stepIndex}
-          missing={tour.missing}
-          onPrev={tour.prev}
-          onNext={tour.next}
-          onClose={tour.closeLesson}
-        />
+        <>
+          <TourSpotlight target={tour.step.target} />
+          <TourCard
+            lesson={tour.lesson}
+            step={tour.step}
+            stepIndex={tour.stepIndex}
+            missing={tour.missing}
+            onPrev={tour.prev}
+            onNext={tour.next}
+            onClose={tour.closeLesson}
+          />
+        </>
       )}
     </div>
   );

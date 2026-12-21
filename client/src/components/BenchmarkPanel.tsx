@@ -72,13 +72,11 @@ export function BenchmarkPanel({ payload, loading, onRun }: Props) {
       </div>
 
       {loading && (
-        <div className="panel-note">Running benchmark on a tiny fixture…</div>
+        <div className="panel-note">Running benchmark…</div>
       )}
 
       {!loading && payload === null && (
-        <div className="panel-note">
-          No benchmark run yet. Press Run benchmark to time this machine.
-        </div>
+        <div className="panel-note">Press Run benchmark to time speed.</div>
       )}
 
       {payload !== null && (

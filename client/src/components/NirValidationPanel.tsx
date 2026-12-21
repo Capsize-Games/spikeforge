@@ -52,8 +52,7 @@ export function NirValidationPanel({ validation, onRefresh }: Props) {
 
       {validation === null ? (
         <div className="panel-note">
-          No validation run yet. Press ↻ to compare the exported graph against
-          the reference interpreter.
+          Press ↻ to check drift against the reference.
         </div>
       ) : (
         <>

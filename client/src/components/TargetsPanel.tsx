@@ -82,10 +82,7 @@ export function TargetsPanel({
       </div>
 
       {list === null ? (
-        <div className="panel-note">
-          No target registry loaded yet. Press ↻ to list the deployment targets
-          and their availability.
-        </div>
+        <div className="panel-note">Press ↻ to load targets.</div>
       ) : (
         <>
           <TargetList
