@@ -35,6 +35,11 @@ const TAB_DEFS = [
     label: "Pipeline",
     hint: "Chain saved checkpoints into a DAG and run it as one program",
   },
+  {
+    id: "learn",
+    label: "Learn",
+    hint: "Plain-English guide to SNNs, models, and real-world use",
+  },
 ] as const;
 
 /** Identifier of a tab the shell knows how to render. */

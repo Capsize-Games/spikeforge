@@ -12,6 +12,7 @@ interface Props {
   active?: boolean;
   onToggle: () => void;
   onOpen: (id: string) => void;
+  onOpenLearn?: () => void;
 }
 
 /** "Guided tours" header control and the lesson menu it reveals. */
@@ -21,6 +22,7 @@ export function TourLauncher({
   active = false,
   onToggle,
   onOpen,
+  onOpenLearn,
 }: Props) {
   const { t } = useI18n();
   const btnClass =
@@ -52,6 +54,19 @@ export function TourLauncher({
               <span className="tour-menu-summary">{lesson.summary}</span>
             </button>
           ))}
+          {onOpenLearn && (
+            <button
+              type="button"
+              className="tour-menu-item tour-menu-learn"
+              role="menuitem"
+              onClick={onOpenLearn}
+            >
+              <span className="tour-menu-name">Open Learn tab →</span>
+              <span className="tour-menu-summary">
+                Plain-English guides and examples.
+              </span>
+            </button>
+          )}
         </div>
       )}
     </div>

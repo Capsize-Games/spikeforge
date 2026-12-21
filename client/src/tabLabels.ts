@@ -9,6 +9,7 @@ export const TAB_LABEL_KEYS: Record<TabId, TranslationKey> = {
   hub: "tab.hub",
   deploy: "tab.deploy",
   pipeline: "tab.pipeline",
+  learn: "tab.learn",
 };
 
 /** One-line description of what a section holds, used as its tooltip. */
@@ -19,4 +20,5 @@ export const TAB_HINT_KEYS: Record<TabId, TranslationKey> = {
   hub: "tab.hub.hint",
   deploy: "tab.deploy.hint",
   pipeline: "tab.pipeline.hint",
+  learn: "tab.learn.hint",
 };

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import {
   Activity,
+  BookOpen,
   Boxes,
   BrainCircuit,
   ChartLine,
@@ -29,6 +30,7 @@ const ICONS: Record<TabId, LucideIcon> = {
   hub: Library,
   deploy: Zap,
   pipeline: Workflow,
+  learn: BookOpen,
 };
 
 /**

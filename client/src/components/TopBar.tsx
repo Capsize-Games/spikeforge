@@ -24,6 +24,7 @@ interface Props {
   tourActive?: boolean;
   onToggleTours: () => void;
   onOpenTour: (id: string) => void;
+  onOpenLearn?: () => void;
 }
 
 /**
@@ -43,6 +44,7 @@ export function TopBar({
   tourActive = false,
   onToggleTours,
   onOpenTour,
+  onOpenLearn,
 }: Props) {
   const { t } = useI18n();
   return (
@@ -61,6 +63,7 @@ export function TopBar({
           active={tourActive}
           onToggle={onToggleTours}
           onOpen={onOpenTour}
+          onOpenLearn={onOpenLearn}
         />
         <LanguageSelect />
         <IconButton

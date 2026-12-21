@@ -44,7 +44,9 @@ export const WELCOME_LESSON: TourLesson = {
     {
       title: "Guided tours",
       section: "Top bar",
-      body: "Click this icon anytime to replay this tour or pick another.",
+      body:
+        "Replay tours here anytime, or open Learn on the left for " +
+        "plain-English guides.",
       target: '[data-tour="tour-launcher"]',
     },
   ],

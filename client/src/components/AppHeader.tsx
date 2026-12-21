@@ -17,6 +17,7 @@ interface Props {
   tourActive?: boolean;
   onToggleTours: () => void;
   onOpenTour: (id: string) => void;
+  onOpenLearn?: () => void;
 }
 
 /**
@@ -37,6 +38,7 @@ export function AppHeader({
   tourActive = false,
   onToggleTours,
   onOpenTour,
+  onOpenLearn,
 }: Props) {
   const { t } = useI18n();
   const session: SessionFacts = {
@@ -55,6 +57,7 @@ export function AppHeader({
         tourActive={tourActive}
         onToggleTours={onToggleTours}
         onOpenTour={onOpenTour}
+        onOpenLearn={onOpenLearn}
       />
     </header>
   );
