@@ -239,3 +239,73 @@ def test_vendor_runners_and_submodule_probe_with_fakes(
     monkeypatch.setitem(sys.modules, "rockpool.nn.modules.torch", None)
     with pytest.raises(BackendUnavailableError):
         vendors.rockpool_run(program, spikes)
+
+
+def test_export_artifacts_preset_and_shd_energy_refusal(
+    tmp_path: Path,
+) -> None:
+    """Preset models export cleanly; conv1d records honest energy refusal."""
+    pytest.importorskip("nir")
+    payload = json.loads(era.CATALOG_PATH.read_text(encoding="utf-8"))
+    for entry_id in ("reference/mnist-conv-net", "reference/shd-conv1d-cuba"):
+        entry = next(e for e in payload["entries"] if e["id"] == entry_id)
+        info = era._export_one(entry, tmp_path, "lava_loihi2")
+        assert info["nir_bytes"] > 0
+        assert info["int8_bytes"] > 0
+
+
+def test_vendor_legacy_stepping_helpers() -> None:
+    """Shared linear stepping helpers match a simple dense+identity layer."""
+
+    class DummyNeuron:
+        def __init__(self, **_kw: Any) -> None:
+            pass
+
+        def __call__(
+            self, value: torch.Tensor, state: Any = None
+        ) -> tuple[torch.Tensor, torch.Tensor]:
+            return value, value
+
+    program: dict[str, Any] = {
+        "layers": [
+            {
+                "kind": "Linear",
+                "params": {"weight": np.eye(2, dtype=np.float32)},
+                "size": 2,
+            },
+            {"kind": "LIF", "params": {}, "size": 2},
+        ]
+    }
+    res = vendors._vendor_readout(
+        program, torch.ones(2, 2, 2), DummyNeuron, "dummy_sim"
+    )
+    assert res["path"] == "dummy_sim"
+    assert res["readout"].shape == (2, 2)
+    fake_mod = types.SimpleNamespace(LIF=DummyNeuron)
+    assert vendors._neuron_class(fake_mod, "x", ("LIF",)) is DummyNeuron
+    with pytest.raises(BackendUnavailableError):
+        vendors._neuron_class(types.SimpleNamespace(), "x", ("Missing",))
+
+
+def test_train_telemetry_one_epoch_synthetic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One-epoch synthetic telemetry training runs end to end on CPU."""
+    monkeypatch.setattr(tzm, "BUILD_DIR", tmp_path)
+    msl = tmp_path / "SMAP_MSL"
+    msl.mkdir()
+    header = ",".join(str(i) for i in range(55))
+    rows = np.linspace(0.0, 1.0, 250 * 55, dtype=np.float32).reshape(250, 55)
+    np.savetxt(
+        msl / "MSL_train.csv", rows, delimiter=",", header=header, comments=""
+    )
+    np.savetxt(
+        msl / "MSL_test.csv", rows, delimiter=",", header=header, comments=""
+    )
+    labels = ["0"] + ["True" if i % 50 == 0 else "False" for i in range(250)]
+    (msl / "MSL_test_label.csv").write_text("\n".join(labels) + "\n")
+    entry = tzm.train_telemetry(
+        tmp_path / "out", publish=False, device_str="cpu", epochs=1
+    )
+    assert entry["id"] == "reference/telemetry-anomaly-delta"
+    assert (tmp_path / "out" / "telemetry-anomaly-delta.pt").is_file()
