@@ -2,9 +2,9 @@
   "license": "BSD-3-Clause",
   "license_file": "rsi-search-policy-w1.LICENSE",
   "measured": {
-    "beam": "9/24 vs ranked enumeration, identical accounting",
-    "novel_wins": "prod_plus_sum, sum_squares, scaled_mix",
-    "transfer": "ranked arm beats enumerator on 3/3 novel tasks"
+    "caveat": "Toy policy probe (smoke probe) on 3 tasks only; no superiority over streaming enumeration on a matched CPU budget is claimed, and no tried-count comparison is reported.",
+    "classification": "toy_policy_probe",
+    "probe_tasks": 3
   },
   "name": "rsi-search-policy-w1",
   "params": 229,

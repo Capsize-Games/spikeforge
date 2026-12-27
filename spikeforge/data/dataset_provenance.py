@@ -245,7 +245,11 @@ _PROVENANCE: Dict[str, DatasetProvenance] = {
         ),
         source=(
             "Capsize-authored: https://github.com/Capsize-Games/"
-            "rsi-programmer, fixtures/rsi_shadow_tasks.json"
+            "rsi-programmer, fixtures/rsi_shadow_tasks.json. "
+            "The rsi-search-policy-w1 checkpoint trained on these "
+            "rows is catalogued as a toy policy probe: a 3-task "
+            "smoke probe, with no superiority over streaming "
+            "enumeration claimed."
         ),
     ),
 }

@@ -74,6 +74,32 @@ def test_every_trained_entry_names_a_reproduction_command() -> None:
         )
 
 
+def test_rsi_entry_is_an_honest_smoke_probe() -> None:
+    """The RSI entry claims a probe, not enumerator superiority."""
+    shipped = {entry.id: entry for entry in _shipped()}
+    entry = shipped["reference/rsi-search-policy-w1"]
+    haystack = f"{entry.name} {entry.notes}".lower()
+    assert "toy policy probe" in haystack
+    assert "smoke probe" in entry.notes.lower()
+    assert "no superiority over streaming enumeration" in haystack
+    assert "matched cpu" in haystack
+    assert "test_accuracy is required by the reference-entry schema" \
+        in entry.notes
+    assert entry.test_samples == 3
+    for debunked in ("beats", "transfer-verified", "158/122",
+                     "939/939/6807", "9/24 vs ranked"):
+        assert debunked not in haystack, debunked
+    manifest = json.loads(
+        (_WEIGHTS / "rsi-search-policy-w1.manifest.json")
+        .read_text(encoding="utf-8")
+    )
+    measured = json.dumps(manifest["measured"]).lower()
+    assert "toy_policy_probe" in measured
+    assert "no superiority over streaming enumeration" in measured
+    assert "beats" not in measured
+    assert "transfer" not in measured
+
+
 def test_the_catalog_file_and_the_loaded_entries_agree() -> None:
     """A reference entry must survive a round trip through validation."""
     raw = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
