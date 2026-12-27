@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from spikeforge_targets.backends.errors import UnsupportedNodeError
+
 #: A ``(node name, nir node)`` pair in execution order.
 Layer = Tuple[str, Any]
 #: Node kinds a lowered program expresses as a dense linear layer.
@@ -72,14 +74,30 @@ def linear_chain(graph: Any) -> List[Layer]:
     return chain
 
 
+def _bias(node: Any, width: int) -> Optional[np.ndarray]:
+    """Return a linear node's bias as an array, or None when bias-free.
+
+    An ``Affine`` bias is never dropped: it is carried in the lowered
+    program so a consumer either applies it or refuses the node. A bias
+    whose shape is not ``(width,)`` is a malformed node and raises.
+    """
+    raw = getattr(node, "bias", None)
+    if raw is None:
+        return None
+    bias = np.asarray(raw, dtype=np.float32).reshape(-1)
+    if bias.shape != (width,):
+        raise ValueError(
+            f"lowering bias has shape {bias.shape}, expected ({width},)"
+        )
+    return bias
+
+
 def _linear_layer(node: Any) -> Dict[str, Any]:
-    """Return a dense layer description from a linear node."""
+    """Return a dense layer description, preserving any Affine bias."""
     weight = np.asarray(node.weight, dtype=np.float32)
-    return {
-        "kind": "Linear",
-        "params": {"weight": weight},
-        "size": int(weight.shape[0]),
-    }
+    width = int(weight.shape[0])
+    params = {"weight": weight, "bias": _bias(node, width)}
+    return {"kind": "Linear", "params": params, "size": width}
 
 
 def _neuron_layer(
@@ -99,12 +117,17 @@ def _neuron_layer(
     }
 
 
-def linear_program(graph: Any) -> Dict[str, Any]:
+def linear_program(
+    graph: Any, target: Optional[str] = None
+) -> Dict[str, Any]:
     """Lower a linear graph to a dense/neuron layer program, or raise.
 
     Only a ``<dense>`` / ``<neuron>`` chain is expressible: a leading neuron
     has no tracked width, and a convolution, pooling, or other node is refused
     with the offending node and kind named rather than silently approximated.
+    A convolution raises :class:`UnsupportedNodeError` (a ``ValueError``)
+    naming ``target`` when given, matching the capability matrix, which
+    declares no ``Conv2d`` support for the lowered vendor backends.
     """
     layers: List[Dict[str, Any]] = []
     width: Optional[int] = None
@@ -117,6 +140,8 @@ def linear_program(graph: Any) -> Dict[str, Any]:
             width = layer["size"]
         elif kind in NEURON_KINDS:
             layer = _neuron_layer(kind, node, width)
+        elif kind in ("Conv2d", "Conv1d"):
+            raise UnsupportedNodeError(name, kind, target)
         else:
             raise ValueError(
                 f"lowering does not support node {name!r} of kind {kind!r}"

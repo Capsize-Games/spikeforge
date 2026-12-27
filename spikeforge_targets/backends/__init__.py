@@ -13,6 +13,7 @@ from typing import Any, Dict, Optional, Tuple
 
 from spikeforge_targets.backends.base import Backend
 from spikeforge_targets.backends.compare import compare_results
+from spikeforge_targets.backends.errors import STATUS_SPEC_ONLY
 from spikeforge_targets.backends.lava_backend import LavaBackend
 from spikeforge_targets.backends.norse_backend import NorseBackend
 from spikeforge_targets.backends.reference_backend import (
@@ -35,15 +36,18 @@ __all__ = [
     "BACKENDS",
     "STATUS_ERROR",
     "STATUS_OK",
+    "STATUS_SPEC_ONLY",
     "STATUS_UNAVAILABLE",
     "BackendResult",
     "backend_for",
     "compile_run",
 ]
 
-#: The registered backend for every executable target kind. The vendor
-#: simulators (Speck, Xylo, SpiNNaker2) are folded in from their shared
-#: adapter so every catalog target has exactly one executable backend.
+#: The registered backend for every catalog target. Executable backends
+#: run their SDK simulators; the Lava and SpiNNaker2 backends are
+#: spec-only (registered so ``compile_run`` reports ``spec_only`` rather
+#: than pretending a run happened). Speck and Xylo are folded in from
+#: their shared vendor adapter.
 BACKENDS: Dict[str, Backend] = {
     "reference": ReferenceBackend(),
     "norse": NorseBackend(),
@@ -55,6 +59,28 @@ BACKENDS: Dict[str, Backend] = {
 def backend_for(name: str) -> Optional[Backend]:
     """Return the backend registered for ``name``, or ``None``."""
     return BACKENDS.get(name)
+
+
+def _spec_only(
+    spec: Any, rewritten: RewriteResult, quantized: QuantizationResult
+) -> BackendResult:
+    """Return the honest result for a spec-only backend (no adapter yet)."""
+    note = (
+        f"target {spec.name!r} is spec-only: no verified live SDK "
+        "execution adapter is shipped yet"
+    )
+    return BackendResult(
+        spec.name,
+        STATUS_SPEC_ONLY,
+        notes=(note,),
+        rewritten=rewritten.report.to_dict(),
+        quantization=quantized.report.to_dict(),
+    )
+
+
+def _is_spec_only(backend: Backend) -> bool:
+    """Return True when ``backend`` declares the spec-only status."""
+    return getattr(backend, "execution_status", None) == STATUS_SPEC_ONLY
 
 
 def _unavailable(
@@ -147,6 +173,15 @@ def compile_run(
     ``unavailable``, an unfixable or skipped node yields ``error``, and a
     completed run yields ``ok`` with the rewrite report and the reference
     comparison attached.
+
+    A spec-only backend (``lava_loihi2``, ``spinnaker2``) yields
+    ``spec_only`` and is never attempted. Precedence: graph readiness is
+    checked before the spec-only branch, so a malformed or unfixable graph
+    keeps its named ``error`` independent of execution availability; the
+    absent-SDK check keeps its existing precedence for executable backends.
+    Direct ``backend.compile``/``run`` calls raise
+    :class:`SpecOnlyBackendError` before any lowering, matching the
+    existing available-before-lowering precedence there.
     """
     spec = get_target(target) if isinstance(target, str) else target
     backend = backend_for(spec.name)
@@ -155,6 +190,10 @@ def compile_run(
         return BackendResult(spec.name, STATUS_ERROR, notes=(note,))
     rewritten = rewrite(graph_or_spec, spec, spikes)
     quantized = quantize(rewritten.graph, spec, spikes)
+    if _is_spec_only(backend):
+        if not rewritten.report.ready():
+            return _refused(rewritten, quantized)
+        return _spec_only(spec, rewritten, quantized)
     if not backend.available():
         return _unavailable(spec, rewritten, quantized)
     if not rewritten.report.ready():
