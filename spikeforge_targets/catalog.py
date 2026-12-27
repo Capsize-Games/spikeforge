@@ -1,10 +1,12 @@
 """Built-in target specifications.
 
 The reference interpreter is always available and declares support for every
-primitive the mapper can emit. Every other entry is an honest placeholder: it
-names the pip extra that would install the enabling SDK, declares only the
-primitives it can genuinely run (or substitute), and stays reported
-unavailable until that SDK is present. Nothing here imports a backend.
+primitive the mapper can emit. Every other entry names the pip extra that
+would install the enabling SDK and declares only the primitives it can
+genuinely run (or substitute). Lava and SpiNNaker2 are spec-only
+(``execution: spec_only`` constraints): no verified live SDK execution
+adapter is shipped for them, so they stay reported unavailable even when
+an SDK is installed. Nothing here imports a backend.
 """
 
 from typing import Any, Dict, FrozenSet, List
@@ -24,12 +26,14 @@ _BASE_CONSTRAINTS: Dict[str, Any] = {
     "activation_quantization": "none",
 }
 
-#: Primitives SynSense Speck runs: a single conv/LIF chain, no pooling.
+#: Primitives SynSense Speck runs through the shipped Sinabs simulator
+#: lowering: a dense/LIF chain. ``Conv2d`` is not lowered (the lowering
+#: raises ``UnsupportedNodeError`` for it), so it is not declared here.
 _SPECK_SUPPORTED: FrozenSet[str] = frozenset(
     {
         "Input",
         "Output",
-        "Conv2d",
+        "Affine",
         "Linear",
         "Flatten",
         "LIF",
@@ -54,9 +58,18 @@ _XYLO_SUPPORTED: FrozenSet[str] = frozenset(
 )
 
 
-def _constrained(quantization: str) -> Dict[str, Any]:
-    """Return the standard constraint mapping for a target."""
-    return {**_BASE_CONSTRAINTS, "quantization": quantization}
+def _constrained(
+    quantization: str, spec_only: bool = False
+) -> Dict[str, Any]:
+    """Return the standard constraint mapping for a target.
+
+    A spec-only target carries ``"execution": "spec_only"``: its spec is
+    declared, but no verified live SDK execution adapter is shipped yet.
+    """
+    mapping = {**_BASE_CONSTRAINTS, "quantization": quantization}
+    if spec_only:
+        mapping["execution"] = "spec_only"
+    return mapping
 
 
 def _without(*primitives: str) -> FrozenSet[str]:
@@ -86,23 +99,29 @@ def _lava() -> TargetSpec:
     return TargetSpec(
         name="lava_loihi2",
         kind="hardware",
-        description="Lava SDK path to Intel Loihi 2.",
+        description=(
+            "Lava SDK path to Intel Loihi 2 (spec-only; no verified "
+            "live SDK execution adapter shipped yet)."
+        ),
         extra="lava",
         supported=_without("AvgPool2d", "CubaLIF", "IF"),
-        constraints=_constrained("weight_int8"),
+        constraints=_constrained("weight_int8", spec_only=True),
         substitutions={"AvgPool2d": "SumPool2d"},
     )
 
 
 def _spinnaker() -> TargetSpec:
-    """Return the SpiNNaker2 placeholder target (no third-order neuron)."""
+    """Return the spec-only SpiNNaker2 target (no third-order neuron)."""
     return TargetSpec(
         name="spinnaker2",
         kind="hardware",
-        description="SpiNNaker2 digital neuromorphic hardware.",
+        description=(
+            "SpiNNaker2 digital neuromorphic hardware (spec-only; "
+            "no verified live SDK execution adapter shipped yet)."
+        ),
         extra="spinnaker2",
         supported=_without("CubaLIF"),
-        constraints=_constrained("weight_int8"),
+        constraints=_constrained("weight_int8", spec_only=True),
     )
 
 
@@ -111,7 +130,7 @@ def _speck() -> TargetSpec:
     return TargetSpec(
         name="speck",
         kind="hardware",
-        description="SynSense Speck edge chip; one conv/LIF chain.",
+        description="SynSense Speck edge chip; dense/LIF chain, no Conv2d.",
         extra="speck",
         supported=_SPECK_SUPPORTED,
         constraints=_constrained("weight_int8"),

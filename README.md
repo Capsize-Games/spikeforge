@@ -20,6 +20,13 @@ dashboard, or as a desktop app.
 > **Pre-1.0.** Before trusting any number this produces, read
 > [Implications and boundaries](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/implications-and-boundaries.md).
 
+This repository (`Capsize-Games/spikeforge`) is the single canonical Python
+monorepo for spikeforge. It supersedes the former standalone
+`spikeforge-targets` and `spikeforge-hub` repositories, whose code now lives
+here under `spikeforge_targets/` and `spikeforge_hub/`. A separate native
+C++ desktop application is planned; it is not part of this Python
+repository.
+
 ## Quickstart
 
 ### Install
@@ -141,7 +148,7 @@ estimates, or the dashboard, you may not need spikeforge on top of it.
 | Datasets | MNIST, Fashion-MNIST, KMNIST, QMNIST, USPS, EMNIST, CIFAR-10; via the `events` extra: N-MNIST, DVS128 Gesture, CIFAR10-DVS, Spiking Speech Commands |
 | Interpreter spine | NIR export, an independent NIR interpreter, numerical drift validation |
 | Introspection | Educational-mode `U[t]`/`I[t]`/`S[t]` traces, trajectory metrics, surrogate-derivative curves |
-| Deployment | Capability matrix; weight quantization with a drift check that can simulate activation/membrane rounding; energy accounting; executable `reference`, `norse`, and `lava_loihi2` backends |
+| Deployment | Capability matrix; weight quantization with a drift check that can simulate activation/membrane rounding; energy accounting; executable `reference` and `norse` backends (plus SDK-gated `speck`/`xylo` simulators); `lava_loihi2`/`spinnaker2` are spec-only |
 | Model hub | Curated, offline-first catalog of this project's own trained reference checkpoints, with the accuracy each scores, plus optional live Hugging Face search |
 | Dashboard | React + TypeScript UI — training, introspection, analysis, targets, energy, and hub panels, plus seven guided walkthroughs |
 
@@ -155,8 +162,8 @@ the ten-second version; each row links to the honest detail.
 | Training, encoding, topologies, checkpointing | Shipped | [Features](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/features.md) |
 | NIR export + independent-interpreter drift validation | Shipped | [Interpreter spine](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/interpreter-spine.md) |
 | Deployment — `reference` target | Shipped, always available | [Backend execution](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/backend-execution.md) |
-| Deployment — `norse`, `lava_loihi2` targets | Shipped, gated on an SDK extra (`pip install spikeforge-targets[norse]` or `[lava]`) | [Targets and interop](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/targets-and-interop.md) |
-| Deployment — `spinnaker2`, `speck`, `xylo` targets | Spec-only — registered in the capability matrix, no installable SDK integration yet | [Targets and interop](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/targets-and-interop.md) |
+| Deployment — `norse`, `speck`, `xylo` targets | Shipped, gated on an SDK extra (`pip install spikeforge-targets[norse]`; `speck`/`xylo` via `sinabs`/`rockpool`) | [Targets and interop](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/targets-and-interop.md) |
+| Deployment — `lava_loihi2`, `spinnaker2` targets | Spec-only — declared in the capability matrix with `status: "spec_only"`; no verified live SDK execution adapter shipped yet | [Targets and interop](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/targets-and-interop.md) |
 | Energy accounting (SOP/MAC/AC) | Shipped as an explicit `estimate`, not hardware-measured | [Event runtime and energy](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/event-runtime-and-energy.md) |
 | Model hub catalog, CLI, dashboard panel, opt-in live HF search | Shipped | [Model hub](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/model-hub.md) |
 | Model hub catalog *content* | Six trained reference checkpoints with published accuracy, alongside untrained preset shapes — not a large zoo | [Benchmarks](https://github.com/Capsize-Games/spikeforge/blob/main/documentation/benchmarks.md) |

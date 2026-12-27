@@ -12,22 +12,28 @@ changed ([`rewrite_report.py`](../spikeforge_targets/rewrite_report.py:1)):
 primitive is named, never dropped, and a post-rewrite **drift check** quantifies
 any residual.
 
-### Real backends: reference, norse, lava_loihi2
+### Real backends: reference, norse (lava_loihi2 and spinnaker2 are spec-only)
 
 [`targets/backends.compile_run()`](../spikeforge_targets/backends/__init__.py:137)
 is the single entry point. It rewrites, optionally quantizes, gates on the
 backend's availability, then compiles, runs, and compares the result to the
 reference interpreter — returning a `BackendResult` whose `status` is `ok`,
-`unavailable`, or `error`. Nothing raises and nothing is faked.
+`unavailable`, `error`, or `spec_only`. Nothing raises and nothing is faked.
 
 | Backend | Extra | Behavior |
 |---|---|---|
 | `reference` | — | In-process NIR interpreter; always available |
 | `norse` | `norse` | Pure-PyTorch simulator; runs when the extra is installed |
-| `lava_loihi2` | `lava` | Lava/Loihi 2 path; runs when the SDK is installed |
+| `speck` / `xylo` | `speck` / `xylo` | Sinabs/Rockpool software simulators; run when the extra is installed |
+| `lava_loihi2` | `lava` | Spec-only; no verified live SDK execution adapter shipped yet, never runs |
+| `spinnaker2` | `spinnaker2` | Spec-only; no verified live SDK execution adapter shipped yet, never runs |
 
-An absent SDK yields `status: "unavailable"` with a note naming the extra. SDK
-imports are confined to
+An absent SDK yields `status: "unavailable"` with a note naming the extra.
+A spec-only backend yields `status: "spec_only"` (after graph-readiness
+errors, which keep their named `error`), and direct `compile`/`run` raise
+`SpecOnlyBackendError`. The shared lowering preserves `Affine` biases and
+refuses `Conv2d` for the vendor simulators with `UnsupportedNodeError`.
+SDK imports are confined to
 [`backends/api/`](../spikeforge_targets/backends/api/__init__.py:1).
 
 ### `deploy` / `rewrite` / `run`

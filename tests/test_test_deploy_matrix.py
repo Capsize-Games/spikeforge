@@ -1,12 +1,12 @@
 """Simulator-backed test-deploy matrix: honest cells, parity, and the CLI."""
 
 import json
-import sys
 import types
-from typing import Any, Optional, Tuple
+from typing import Any
 
 import pytest
 import torch
+from _norse_double import install_norse_double
 
 from spikeforge.cli import verify
 from spikeforge.nir_bridge.exporter import to_nir
@@ -21,8 +21,10 @@ from spikeforge_targets.test_deploy import run_matrix
 pytest.importorskip("nir")
 
 #: Targets backed by an optional simulator/vendor SDK extra.
-SDK_BACKED = ("norse", "lava_loihi2", "speck", "xylo", "spinnaker2")
-#: Every registered target now has exactly one executable backend wired.
+SDK_BACKED = ("norse", "speck", "xylo")
+#: Spec-only targets: registered backends, but no verified adapter shipped.
+SPEC_ONLY = ("lava_loihi2", "spinnaker2")
+#: Every registered target has exactly one registered backend wired.
 WIRED = ("reference", "norse", "lava_loihi2", "speck", "xylo", "spinnaker2")
 
 
@@ -50,57 +52,10 @@ def no_sdks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(api, "module_available", lambda name: False)
 
 
-class FakeLIF:
-    """A stand-in Norse LIF with the reference recurrence."""
-
-    def __init__(
-        self,
-        p: float,
-        v_leak: float,
-        v_threshold: float,
-        v_reset: Optional[float] = None,
-    ) -> None:
-        """Store the leak fraction, leak, threshold, and reset."""
-        self.p = p
-        self.v_leak = v_leak
-        self.v_threshold = v_threshold
-        self.v_reset = v_reset
-
-    def __call__(self, x: Any, state: Any = None) -> Tuple[Any, Any]:
-        """Return the (spike, membrane) pair for one step."""
-        prev = torch.zeros_like(x) if state is None else state
-        mem = prev + self.p * (self.v_leak - prev) + x
-        spike = (mem > self.v_threshold).to(x.dtype)
-        reset = torch.as_tensor(
-            self.v_reset or 0.0, dtype=x.dtype, device=x.device
-        )
-        return spike, torch.where(spike > 0, reset, mem)
-
-
-class FakeLI:
-    """A stand-in Norse LI integrator returning its membrane."""
-
-    def __init__(self, p: float, v_leak: float) -> None:
-        """Store the leak fraction and leak potential."""
-        self.p = p
-        self.v_leak = v_leak
-
-    def __call__(self, x: Any, state: Any = None) -> Tuple[Any, Any]:
-        """Return the (membrane, state) pair for one step."""
-        prev = torch.zeros_like(x) if state is None else state
-        mem = prev + self.p * (self.v_leak - prev) + x
-        return mem, mem
-
-
 @pytest.fixture
 def norse_sdk(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
-    """Install a fake ``norse`` module so the simulator reports available."""
-    module = types.ModuleType("norse")
-    module.LIF = FakeLIF
-    module.LI = FakeLI
-    module.__version__ = "0.0.test"
-    monkeypatch.setitem(sys.modules, "norse", module)
-    return module
+    """Install a real-signature ``norse.torch`` double module."""
+    return install_norse_double(monkeypatch)
 
 
 def test_matrix_has_one_cell_per_registered_target() -> None:
@@ -134,10 +89,19 @@ def test_absent_sdk_is_unavailable_with_named_reason(no_sdks: None) -> None:
         assert cell.ok() is False
         assert cell.estimate is True
         assert cell.parity is None
+    for name in SPEC_ONLY:
+        cell = cells[name]
+        assert cell.available is False
+        assert cell.backend is True
+        assert cell.status == "spec_only"
+        assert cell.reason and "spec-only" in cell.reason
+        assert cell.ok() is False
+        assert cell.path is None
+        assert cell.parity is None
 
 
 def test_every_target_has_an_executable_backend() -> None:
-    """Every registered target now has a wired backend, none declared-only."""
+    """Every registered target has a wired backend, none declared-only."""
     cells = run_matrix(_graph(), _spikes()).by_target()
     assert set(cells) == set(WIRED)
     for name in registry.target_names():

@@ -51,7 +51,8 @@
   WebSocket actions, and the `HubPanel` browser (see below)
 - **Backend execution (WS-B)**: a substitution executor that applies a
   target's declared rewrites with a report and drift check, and executable
-  `reference`, `norse`, and `lava_loihi2` backends behind one `compile_run`
+  `reference` and `norse` backends (plus spec-only `lava_loihi2`/`spinnaker2`,
+  which report `spec_only` and never run) behind one `compile_run`
   entry point, surfaced through `deploy`/`rewrite`/`run` (see below)
 - **Sequence primitives (WS-C)**: per-stage heterogeneous neurons, ten new
   stage kinds with explicit NIR contracts, and the `sequence_mlp`/`sequence_attn`

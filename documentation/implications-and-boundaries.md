@@ -130,10 +130,13 @@ consequence.
 
 - **Why it exists.** The hardware and simulator SDKs are heavyweight and
   platform-specific and are not installed.
-- **Implication.** `reference` is always available; `norse`, `lava_loihi2`,
-  `spinnaker2`, `speck`, and `xylo` report `available: false` with a named
-  reason (see `spikeforge-verify targets`), and no deployment report claims a device
+- **Implication.** `reference` is always available; `norse`, `speck`, and
+  `xylo` report `available: false` with a named reason when their SDK is absent
+  (see `spikeforge-verify targets`), and no deployment report claims a device
   result that was not produced — `compile_run` returns `status: "unavailable"`
-  with a note naming the enabling extra. Note that `norse` is pip-installable
-  and pure-PyTorch, so it is usable for CPU cross-checking even without any
-  neuromorphic hardware.
+  with a note naming the enabling extra. `lava_loihi2` and `spinnaker2` go
+  further: they are spec-only, so they report `available: false` and
+  `status: "spec_only"` even when an SDK of the same name is installed,
+  because no verified live SDK execution adapter is shipped for either yet.
+  Note that `norse` is pip-installable and pure-PyTorch, so it is usable for
+  CPU cross-checking even without any neuromorphic hardware.

@@ -26,8 +26,12 @@ BACKEND_MODULES: Dict[str, str] = {
 BACKEND_CAPABILITIES: Mapping[str, Tuple[str, ...]] = {
     "speck": ("Network", "layers"),
     "xylo": ("XyloSim", "devices", "TimedModuleWrapper"),
-    "spinnaker2": ("Spinnaker2", "SNN", "sim"),
 }
+
+#: Backends that are spec-only: a target spec is declared, but no verified
+#: live SDK execution adapter is shipped yet, so they never report
+#: available -- not even when an SDK of the same name is installed.
+SPEC_ONLY_BACKENDS: Tuple[str, ...] = ("lava_loihi2", "spinnaker2")
 
 #: Backend name -> ``(submodule, attrs)`` fallback probed only on real
 #: packages (those with ``__path__``), because Rockpool 3.x lazy-loads its
@@ -64,8 +68,11 @@ def backend_available(name: str) -> bool:
     """Return True when ``name``'s SDK imports and meets its capability check.
 
     Backends without a declared capability fall back to a plain import, which
-    is how ``norse`` and ``lava`` have always been probed.
+    is how ``norse`` has always been probed. Spec-only backends short-circuit
+    to False before any import is trusted.
     """
+    if name in SPEC_ONLY_BACKENDS:
+        return False
     module = BACKEND_MODULES.get(name)
     if module is None:
         return False

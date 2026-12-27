@@ -19,7 +19,9 @@ Each target carries a declared cost table under
 [`energy/costs/`](../spikeforge_targets/energy/costs/reference.json:1) (`reference`,
 `norse`, `lava_loihi2`, `spinnaker2`, `speck`, `xylo`), giving energy per
 SOP/MAC/AC and latency per timestep. Every table is `"measured": false` and
-carries its `source`.
+carries its `source`. The tables are declared estimates for every target,
+including the spec-only `lava_loihi2` and `spinnaker2`, whose backends ship
+no execution adapter and produce no run.
 
 ### `spikeforge-energy`
 

@@ -3,6 +3,7 @@
 import importlib
 import json
 import sys
+import types
 
 import pytest
 
@@ -100,12 +101,29 @@ def test_target_spec_dict_is_json_serialisable() -> None:
         payload = registry.get_target(name).to_dict()
         assert json.dumps(payload)
         assert isinstance(payload["supported"], list)
-        assert set(payload["constraints"]) == {
+        keys = {
             "dtype",
             "timestep_ms",
             "quantization",
             "activation_quantization",
         }
+        if name in ("lava_loihi2", "spinnaker2"):
+            keys.add("execution")
+            assert payload["constraints"]["execution"] == "spec_only"
+        assert set(payload["constraints"]) == keys
+
+
+def test_spec_only_targets_stay_unavailable_with_sdk_present(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """lava_loihi2/spinnaker2 never report available, SDK or not."""
+    for module in ("lava", "spinnaker2"):
+        fake = types.ModuleType(module)
+        monkeypatch.setitem(sys.modules, module, fake)
+    assert registry.available("lava_loihi2") is False
+    assert registry.available("spinnaker2") is False
+    assert probe.extra_available("lava") is False
+    assert probe.extra_available("spinnaker2") is False
 
 
 def test_no_shipped_target_declares_an_activation_scheme() -> None:

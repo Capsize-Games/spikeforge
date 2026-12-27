@@ -1,16 +1,27 @@
 """Execute a target-ready graph on the Norse PyTorch simulator.
 
-Norse supplies the neuron dynamics (``norse.LIF`` / ``norse.LI``) while the
-stateless linear, convolution, pooling, threshold, and scale nodes reuse the
+Norse supplies the neuron dynamics through its real PyTorch cells,
+``norse.torch.LIFCell`` / ``norse.torch.LICell``, while the stateless
+linear, convolution, pooling, threshold, and scale nodes reuse the
 shared torch operations, exactly as Norse itself is pure PyTorch. The
 compiler lowers a linear chain of layers; a graph that branches or merges is
 refused with a named reason rather than executed in a guessed order.
 
-The Norse leak ``p`` is derived as ``1 - exp(-1 / tau)`` so its discrete
-recurrence matches the reference interpreter's zero-order-hold step, and the
-node's input gain ``r * (1 - decay)`` is applied so any resistance is
-honoured. An unsupported node on the chain makes ``run`` raise, which the
-caller reports as a named error.
+Parameter mapping from a NIR neuron node to Norse: ``tau_mem_inv`` is
+``1 / tau`` (Norse stores inverse time constants); ``v_leak`` and
+``v_th`` are the node's leak and threshold potentials; ``v_reset``
+is the node's reset potential, or ``0.0`` when it carries none.
+NIR ``LIF``/``LI`` nodes carry no synaptic time constant, which
+``LIFParameters``/``LIParameters`` require, so ``tau_syn`` is
+identified with ``tau_mem`` (``tau_syn_inv == tau_mem_inv``): an
+explicit modelling choice, not a silent default. The input gain
+``r * (1 - decay)`` from the zero-order-hold reference is retained.
+Real Norse cells additionally integrate a synaptic current with
+Euler steps at their own timestep, so a real run is an execution on
+Norse dynamics, not a bit-exact replay of the reference recurrence.
+An unsupported node on the chain makes ``run`` raise, which the
+caller reports as a named error, and a missing ``norse`` package
+raises :class:`BackendUnavailableError` at compile time.
 """
 
 from math import exp
@@ -42,29 +53,34 @@ def _gain(node: Any, decay: float) -> float:
     return lowering.scalar(node.r) * (1.0 - decay)
 
 
-def _reset(node: Any) -> Any:
-    """Return the node's reset potential as a float, preserving ``None``."""
+def _reset(node: Any) -> float:
+    """Return the node's reset potential, defaulting to ``0.0``."""
     v_reset = getattr(node, "v_reset", None)
-    return None if v_reset is None else lowering.scalar(v_reset)
+    return 0.0 if v_reset is None else lowering.scalar(v_reset)
 
 
 def _lif_module(node: Any) -> Tuple[Any, float]:
-    """Return the Norse LIF module and input gain for a NIR ``LIF`` node."""
-    decay = _decay(lowering.scalar(node.tau))
+    """Return the Norse LIFCell and input gain for a NIR ``LIF`` node."""
+    tau = lowering.scalar(node.tau)
+    tau_inv = 1.0 / tau
     module = api.norse_lif(
-        1.0 - decay,
+        tau_inv,
+        tau_inv,
         lowering.scalar(node.v_leak),
         lowering.scalar(node.v_threshold),
         _reset(node),
     )
-    return module, _gain(node, decay)
+    return module, _gain(node, _decay(tau))
 
 
 def _li_module(node: Any) -> Tuple[Any, float]:
-    """Return the Norse LI module and input gain for a NIR ``LI`` node."""
-    decay = _decay(lowering.scalar(node.tau))
-    module = api.norse_li(1.0 - decay, lowering.scalar(node.v_leak))
-    return module, _gain(node, decay)
+    """Return the Norse LICell and input gain for a NIR ``LI`` node."""
+    tau = lowering.scalar(node.tau)
+    tau_inv = 1.0 / tau
+    module = api.norse_li(
+        tau_inv, tau_inv, lowering.scalar(node.v_leak)
+    )
+    return module, _gain(node, _decay(tau))
 
 
 def _layer(name: str, node: Any) -> Tuple[Any, ...]:
@@ -82,7 +98,12 @@ def _layer(name: str, node: Any) -> Tuple[Any, ...]:
 def _apply(
     layer: Tuple[Any, ...], value: Any, states: Dict[str, Any]
 ) -> Any:
-    """Return one layer's output for ``value``."""
+    """Return one layer's output for ``value``.
+
+    Norse cells are called as ``cell(x, state) -> (out, state)``;
+    the first step passes ``None``, which Norse replaces with its
+    initial state, and later steps thread the returned state.
+    """
     name, kind, module, node, gain = layer
     if kind in NORSE_NEURONS:
         output, state = module(value * gain, states.get(name))
@@ -153,8 +174,10 @@ class NorseBackend:
     name = "norse"
 
     def available(self) -> bool:
-        """Return True when the ``norse`` package can be imported."""
-        return api.module_available("norse")
+        """Return True when ``norse.torch`` can be imported."""
+        return api.module_available("norse") and api.module_available(
+            "norse.torch"
+        )
 
     def compile(self, graph: Any, spec: Any) -> Any:
         """Lower ``graph`` to Norse layers, or raise a named reason."""

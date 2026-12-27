@@ -41,6 +41,13 @@ def _linear_bundle() -> DeploymentBundle:
     )
 
 
+def _rename_fc1(summary: Dict[str, Any]) -> None:
+    """Rename the Linear kind to an unknown one so its load fails."""
+    for record in summary["nodes"]:
+        if record["name"] == "fc1":
+            record["kind"] = "Nope"
+
+
 def _mixed_bundle() -> DeploymentBundle:
     """Return a bundle whose graph holds Conv2d, Flatten, and Affine."""
     torch.manual_seed(0)
@@ -114,16 +121,27 @@ def test_supported_graph_still_exports(tmp_path: Any) -> None:
     assert os.path.isfile(os.path.join(package, GRAPH_FILENAME))
 
 
-def test_kind_refusal_names_nodes_and_kinds(tmp_path: Any) -> None:
-    """A ``Linear`` graph refuses with per-node names, kinds, reasons."""
+def test_kind_refusal_names_nodes_and_kinds(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    """An unknown-kind graph refuses with per-node names/kinds/reasons."""
+    real = exporter.graph_summary
+
+    def _doctored(target: Any) -> Dict[str, Any]:
+        """Return the real summary with fc1 renamed to an unknown kind."""
+        summary = real(target)
+        _rename_fc1(summary)
+        return summary
+
+    monkeypatch.setattr(exporter, "graph_summary", _doctored)
     target = str(tmp_path / "c_pkg")
     with pytest.raises(CExportError) as caught:
         _linear_bundle().export_c_package(target)
-    assert caught.value.kinds == ("Linear",)
+    assert caught.value.kinds == ("Nope",)
     assert len(caught.value.violations) == 1
     name, kind, reason = caught.value.violations[0]
-    assert (name, kind) == ("fc1", "Linear")
-    assert "Linear" in reason
+    assert (name, kind) == ("fc1", "Nope")
+    assert "Nope" in reason
     assert "'fc1'" in str(caught.value)
     assert not os.path.exists(target)
 

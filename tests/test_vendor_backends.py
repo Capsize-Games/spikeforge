@@ -1,10 +1,14 @@
-"""Vendor simulator backends: probes, honest absence, and stubbed runs.
+"""Vendor backends: probes, honest absence, and stubbed runs.
 
-Speck (Sinabs), Xylo (Rockpool), and SpiNNaker2 follow the same backend
-protocol as Norse and Lava. These tests pin that contract without any real
-SDK: absence is forced through ``sys.modules``, a minimal stubbed SDK proves
-the capability check, and the isolated run touch-point is replaced so a
+Speck (Sinabs) and Xylo (Rockpool) follow the same backend protocol as
+Norse. These tests pin that contract without any real SDK: absence is
+forced through ``sys.modules``, a minimal stubbed SDK proves the
+capability check, and the isolated run touch-point is replaced so a
 completed run can be checked for its ``path``, ``estimate``, and parity.
+SpiNNaker2 is spec-only: no verified adapter is shipped, so it is never
+available and its compile/run always raise the spec-only error. The
+previous stubbed SpiNNaker2 success tests asserted a mocked run through
+an invented cell API and have been replaced.
 """
 
 import json
@@ -21,6 +25,10 @@ from spikeforge.topology.builder import build_module
 from spikeforge.topology.spec import chain
 from spikeforge.topology.stage import Stage
 from spikeforge_targets.backends import BACKENDS, api, backend_for, compile_run
+from spikeforge_targets.backends.errors import (
+    BackendUnavailableError,
+    SpecOnlyBackendError,
+)
 from spikeforge_targets.test_deploy import run_matrix
 
 pytest.importorskip("nir")
@@ -30,21 +38,16 @@ pytest.importorskip("nir")
 VENDORS: Dict[str, Tuple[str, str, str, str]] = {
     "speck": ("sinabs", "Network", "sinabs_run", "speck_simulator"),
     "xylo": ("rockpool", "XyloSim", "rockpool_run", "xylo_simulator"),
-    "spinnaker2": (
-        "spinnaker2",
-        "Spinnaker2",
-        "spinnaker2_run",
-        "spinnaker2_simulator",
-    ),
 }
 
 
 def _graph() -> Any:
-    """Return a bias-free linear chain all three vendor targets support.
+    """Return a bias-free linear chain the vendor targets support.
 
     A ``bias: False`` linear stage renders a NIR ``Linear`` node rather than an
-    ``Affine`` one, so the graph is genuinely target-ready for Speck (which
-    declares ``Linear`` but not ``Affine``) as well as Xylo and SpiNNaker2.
+    ``Affine`` one, so the graph is genuinely target-ready for Speck and Xylo.
+    Bias preservation for ``Affine`` nodes is covered in
+    ``test_lowering_bias_conv.py``.
     """
     spec = chain([
         Stage("fc1", "linear",
@@ -184,6 +187,31 @@ def test_vendor_matrix_reports_absent_without_failing(
         assert cell.status == "unavailable"
         assert cell.reason
         assert cell.estimate is True
+
+
+def test_spinnaker2_is_spec_only_never_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """SpiNNaker2 reports spec_only even with an installed-looking SDK."""
+    _present(monkeypatch, "spinnaker2", "Spinnaker2")
+    backend = backend_for("spinnaker2")
+    assert backend is not None
+    assert backend.available() is False
+    assert api.backend_available("spinnaker2") is False
+    result = compile_run("spinnaker2", _graph(), _spikes())
+    assert result.status == "spec_only"
+    assert result.path is None
+    assert result.readout is None
+    assert any("spec-only" in note for note in result.notes)
+    with pytest.raises(SpecOnlyBackendError):
+        backend.compile(_graph(), None)
+    with pytest.raises(BackendUnavailableError):
+        backend.run(None, _spikes())
+    assert not hasattr(api, "spinnaker2_run")
+    cell = run_matrix(_graph(), _spikes()).by_target()["spinnaker2"]
+    assert cell.available is False
+    assert cell.status == "spec_only"
+    assert cell.path is None
 
 
 def test_vendor_matrix_json_is_deterministic(

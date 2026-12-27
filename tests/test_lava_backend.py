@@ -1,8 +1,14 @@
-"""Lava hardware path: honest absence, named paths, and a stubbed run."""
+"""Lava backend: spec-only. No verified adapter is shipped, ever.
+
+The previous stubbed-run tests asserted a mocked emulator/device success
+path; that path never injected spikes and has been removed. These tests
+pin the honest contract instead: status ``spec_only``, never available,
+and compile/run (direct and through ``compile_run``) always refused.
+"""
 
 import sys
 import types
-from typing import Any, Dict
+from typing import Any
 
 import numpy as np
 import pytest
@@ -13,8 +19,15 @@ from spikeforge.nir_bridge.exporter import to_nir
 from spikeforge.topology.builder import build_module
 from spikeforge.topology.spec import chain
 from spikeforge.topology.stage import Stage
-from spikeforge_targets.backends import api, compile_run
-from spikeforge_targets.backends.lava_backend import LavaBackend
+from spikeforge_targets.backends import api, backend_for, compile_run
+from spikeforge_targets.backends.errors import (
+    BackendUnavailableError,
+    SpecOnlyBackendError,
+)
+from spikeforge_targets.backends.lava_backend import (
+    LavaBackend,
+    lower_program,
+)
 
 pytest.importorskip("nir")
 
@@ -29,7 +42,7 @@ def lava(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
 
 
 def _graph() -> Any:
-    """Return a lava-representable dense linear/neuron chain graph."""
+    """Return a dense linear/neuron chain graph."""
     spec = chain([
         Stage("fc1", "linear", {"in_features": 8, "out_features": 5}),
         Stage("lif1", "leaky", {"beta": 0.9, "reset": "zero"}),
@@ -45,64 +58,51 @@ def _spikes() -> torch.Tensor:
     return torch.rand(6, 2, 8)
 
 
-def _stub_run(
-    monkeypatch: pytest.MonkeyPatch, path: str
-) -> None:
-    """Replace the isolated Lava touch-point with a deterministic stub."""
-
-    def run(program: Any, spikes: Any, device: bool) -> Dict[str, Any]:
-        """Return a zero readout of the reference readout's shape."""
-        return {"readout": np.zeros((2, 3), np.float32), "path": path}
-
-    monkeypatch.setattr(api, "lava_run", run)
-
-
-def test_lava_absent_reports_unavailable(
+def test_lava_absent_is_spec_only_not_unavailable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Without the SDK the hardware path reports unavailable, no raise."""
+    """Without the SDK the path reports spec_only, never a fake run."""
     monkeypatch.delitem(sys.modules, "lava", raising=False)
     result = compile_run("lava_loihi2", _graph(), _spikes())
-    assert result.status == "unavailable"
-    assert result.notes
+    assert result.status == "spec_only"
+    assert result.path is None
+    assert result.readout is None
+    assert any("spec-only" in note for note in result.notes)
+
+
+def test_lava_present_sdk_is_still_spec_only(
+    lava: types.ModuleType,
+) -> None:
+    """An installed-looking SDK never makes the backend available."""
+    backend = backend_for("lava_loihi2")
+    assert backend is not None
+    assert backend.available() is False
+    assert api.backend_available("lava_loihi2") is False
+    result = compile_run("lava_loihi2", _graph(), _spikes())
+    assert result.status == "spec_only"
+    assert result.status != "ok"
     assert result.path is None
 
 
-def test_lava_emulator_path_is_named(
-    lava: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+def test_lava_compile_and_run_raise_spec_only(
+    lava: types.ModuleType,
 ) -> None:
-    """A present SDK runs on the emulator and names that path."""
-    _stub_run(monkeypatch, "loihi2_emulator")
-    monkeypatch.delenv(api.LAVA_DEVICE_ENV, raising=False)
-    result = compile_run("lava_loihi2", _graph(), _spikes())
-    assert result.status == "ok"
-    assert result.path == "loihi2_emulator"
-    assert any("emulator" in note for note in result.notes)
-    assert result.compare is not None
+    """Direct compile/run raise the typed spec-only error."""
+    backend = LavaBackend()
+    with pytest.raises(SpecOnlyBackendError):
+        backend.compile(_graph(), None)
+    with pytest.raises(BackendUnavailableError):
+        backend.run(None, _spikes())
+    with pytest.raises(SpecOnlyBackendError):
+        api.lava_run({"layers": []}, _spikes(), False)
 
 
-def test_lava_device_path_is_named(
-    lava: types.ModuleType, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """An opted-in device run names the device path, not the emulator."""
-    _stub_run(monkeypatch, "loihi2_device")
-    monkeypatch.setenv(api.LAVA_DEVICE_ENV, "1")
-    result = compile_run("lava_loihi2", _graph(), _spikes())
-    assert result.status == "ok"
-    assert result.path == "loihi2_device"
-    assert any("device" in note for note in result.notes)
-
-
-def test_lava_legacy_device_env_still_opts_in(
-    lava: types.ModuleType, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The legacy SNN_LAVA_DEVICE name still opts into the device path."""
-    _stub_run(monkeypatch, "loihi2_device")
-    monkeypatch.delenv(api.LAVA_DEVICE_ENV, raising=False)
-    monkeypatch.setenv(api.LAVA_DEVICE_LEGACY_ENV, "1")
-    result = compile_run("lava_loihi2", _graph(), _spikes())
-    assert result.status == "ok"
-    assert result.path == "loihi2_device"
+def test_lava_lowering_still_describes_the_spec() -> None:
+    """Lowering describes a chain as a spec; it is not execution."""
+    program = lower_program(_graph())
+    kinds = [layer["kind"] for layer in program["layers"]]
+    assert kinds == ["Linear", "LIF", "Linear", "LIF"]
+    assert program["layers"][0]["size"] == 5
 
 
 def _conv_graph() -> Any:
@@ -120,20 +120,13 @@ def _conv_graph() -> Any:
     )
 
 
-def test_lava_lowering_refuses_conv_nodes(
-    lava: types.ModuleType,
-) -> None:
-    """A convolution node is refused with its node and kind named."""
-    with pytest.raises(ValueError) as excinfo:
+def test_lava_direct_compile_rejects_before_lowering() -> None:
+    """Direct compile is spec-only first, even for an unsupported node.
+
+    This is the existing available-before-lowering precedence; the
+    ``compile_run`` entry point instead reports graph-readiness errors
+    first (see ``compile_run``), so malformed graphs keep their named
+    error there.
+    """
+    with pytest.raises(SpecOnlyBackendError):
         LavaBackend().compile(_conv_graph(), None)
-    assert "Conv2d" in str(excinfo.value)
-
-
-def test_lava_lowering_is_json_free_program(
-    lava: types.ModuleType,
-) -> None:
-    """The lowered program lists the chain's linear and neuron layers."""
-    program = LavaBackend().compile(_graph(), None)
-    kinds = [layer["kind"] for layer in program["layers"]]
-    assert kinds == ["Linear", "LIF", "Linear", "LIF"]
-    assert program["layers"][0]["size"] == 5

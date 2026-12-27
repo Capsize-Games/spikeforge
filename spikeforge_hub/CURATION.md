@@ -62,7 +62,9 @@ verbatim, and its `manifest` carries the full topology spec and provenance.
 Weights and synthetic training rows are BSD-3-Clause like the rest of the
 catalog, recorded in
 [`spikeforge/data/dataset_provenance.py`](../spikeforge/data/dataset_provenance.py)
-like every other dataset. No further exception is grandfathered by this
+like every other dataset. It is catalogued as a toy policy probe — a
+3-task smoke probe, with no superiority over streaming enumeration
+claimed. No further exception is grandfathered by this
 paragraph: a second externally-trained entry needs its own review.
 
 **`license` is the weights; `dataset_license` is the data.** The first is this

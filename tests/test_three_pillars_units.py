@@ -254,37 +254,17 @@ def test_export_artifacts_preset_and_shd_energy_refusal(
         assert info["int8_bytes"] > 0
 
 
-def test_vendor_legacy_stepping_helpers() -> None:
-    """Shared linear stepping helpers match a simple dense+identity layer."""
-
-    class DummyNeuron:
-        def __init__(self, **_kw: Any) -> None:
-            pass
-
-        def __call__(
-            self, value: torch.Tensor, state: Any = None
-        ) -> tuple[torch.Tensor, torch.Tensor]:
-            return value, value
-
-    program: dict[str, Any] = {
-        "layers": [
-            {
-                "kind": "Linear",
-                "params": {"weight": np.eye(2, dtype=np.float32)},
-                "size": 2,
-            },
-            {"kind": "LIF", "params": {}, "size": 2},
-        ]
-    }
-    res = vendors._vendor_readout(
-        program, torch.ones(2, 2, 2), DummyNeuron, "dummy_sim"
+def test_vendor_weighted_applies_lowered_bias() -> None:
+    """The shared dense helper applies a bias and passes bias-free layers."""
+    value = torch.ones(2, 2)
+    eye = np.eye(2, dtype=np.float32)
+    biased = vendors._weighted(eye, value, np.array([3.0, -1.0]))
+    assert biased.shape == (2, 2)
+    np.testing.assert_allclose(
+        biased.numpy(), np.array([[4.0, 0.0], [4.0, 0.0]])
     )
-    assert res["path"] == "dummy_sim"
-    assert res["readout"].shape == (2, 2)
-    fake_mod = types.SimpleNamespace(LIF=DummyNeuron)
-    assert vendors._neuron_class(fake_mod, "x", ("LIF",)) is DummyNeuron
-    with pytest.raises(BackendUnavailableError):
-        vendors._neuron_class(types.SimpleNamespace(), "x", ("Missing",))
+    plain = vendors._weighted(eye, value, None)
+    np.testing.assert_allclose(plain.numpy(), np.ones((2, 2)))
 
 
 def test_train_telemetry_one_epoch_synthetic(
