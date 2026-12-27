@@ -6,18 +6,16 @@
     <script>
       // Analytics belongs to the public website, never the local desktop app.
       if (location.hostname === "dash.spikeforge.net") {
-        var counter = document.createElement("script");
-        counter.async = true;
-        counter.dataset.goatcounter =
-          "https://stats.capsize.online/spikeforge/count";
-        counter.setAttribute("data-no-onload", "");
-        counter.src = "https://stats.capsize.online/count.js";
-        counter.onload = function () {
-          if (window.capsizeCount) {
-            window.capsizeCount("/dash" + location.pathname);
-          }
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
         };
-        document.head.appendChild(counter);
+        window.gtag("js", new Date());
+        window.gtag("config", "G-2B31L3PSWD");
+        var ga = document.createElement("script");
+        ga.async = true;
+        ga.src = "https://www.googletagmanager.com/gtag/js?id=G-2B31L3PSWD";
+        document.head.appendChild(ga);
       }
     </script>
     <title>Spikeforge Dashboard — Explore Spiking Neural Networks</title>
