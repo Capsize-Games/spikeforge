@@ -65,7 +65,7 @@ def test_report_runs_a_requested_activation_scheme_with_inputs() -> None:
 
 def test_report_for_unavailable_target_is_produced() -> None:
     """An unavailable target still yields a marked, non-raising report."""
-    report = deployment_report(_CONV, "norse")
+    report = deployment_report(_CONV, "lava_loihi2")
     assert json.dumps(report)
     assert report["available"] is False
     assert report["deployable"] is False
