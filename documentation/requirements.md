@@ -50,7 +50,7 @@ than a core `hub` extra. `norse` and `lava` are extras of
 | `events` | Tonic event datasets (+ event training) | datasets reported unavailable |
 | `onnx` | ONNX export/import bridge | typed unavailable error |
 | `norse` | real Norse simulator backend (targets extra) | `norse` target `available: false` |
-| `lava` | Lava/Loihi 2 backend path (targets extra) | `lava_loihi2` target `available: false` |
+| `lava` | Lava/Loihi 2 spec (targets extra); spec-only, no verified live SDK execution adapter shipped yet | `lava_loihi2` target `available: false`, `status: "spec_only"` |
 | `tracking` | TensorBoard sink | local manifest remains the default |
 | `tracking-wandb` | Weights & Biases sink | local manifest remains the default |
 | `docs` | MkDocs Material for the docs site | `build_docs.sh` reports the gap |

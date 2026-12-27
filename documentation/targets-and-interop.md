@@ -19,8 +19,8 @@ The registry ships:
 | Target | Kind | Extra | Notes |
 |---|---|---|---|
 | `reference` | reference | — | In-process NIR interpreter; always available |
-| `lava_loihi2` | hardware | `lava` | Lava SDK path to Intel Loihi 2 |
-| `spinnaker2` | hardware | `spinnaker2` | SpiNNaker2 digital hardware |
+| `lava_loihi2` | hardware | `lava` | Lava SDK path to Intel Loihi 2 (spec-only; no verified live SDK execution adapter shipped yet) |
+| `spinnaker2` | hardware | `spinnaker2` | SpiNNaker2 digital hardware (spec-only; no verified live SDK execution adapter shipped yet) |
 | `speck` | hardware | `speck` (`sinabs`) | SynSense Speck edge chip |
 | `xylo` | hardware | `xylo` (`rockpool`) | SynSense Xylo LIF fabric |
 | `norse` | simulator | `norse` | Norse PyTorch simulator |
@@ -32,8 +32,12 @@ demand through isolated probes
 only modules that import a backend SDK; both import nothing at module load
 time). A target whose SDK is absent is returned with `"available": false` and
 named in the report notes; it is never hidden or silently treated as ready.
-The `reference` target is always available, and `norse`/`lava_loihi2` gain
-executable backends when their extras are installed (see WS-B above).
+The `reference` target is always available, and `norse` gains an executable
+backend when its extra is installed (see WS-B above). `lava_loihi2` and
+`spinnaker2` are spec-only: their specs are declared (catalog constraints
+carry `"execution": "spec_only"`), but no verified live SDK execution
+adapter is shipped yet, so they report `available: false` and `spec_only`
+status even when an SDK of the same name is installed.
 
 ### Capability matrix
 
@@ -119,30 +123,36 @@ runs one graph across **every** registered target and returns a
 [`DeployCell`](../spikeforge_targets/test_deploy_result.py:25) per target. Each
 cell carries the target's capability classification
 ([`classify`](../spikeforge_targets/capability_matrix.py:13)) plus its
-deployment outcome: `status` (`ok`/`unavailable`/`error`), the execution
-`path` (e.g. a Lava emulator), a named `reason` when it did not complete, and
-the reference `parity` comparison.
+deployment outcome: `status` (`ok`/`unavailable`/`error`/`spec_only`), the
+execution `path` (e.g. a simulator path), a named `reason` when it did not
+complete, and the reference `parity` comparison.
 
 The matrix is deliberately honest, matching the availability model above:
 
 - the `reference` cell always runs in-process and compares to itself;
 - an SDK-backed simulator whose SDK is absent reports `available: false`,
   `status: "unavailable"`, and the enabling extra in its `reason`;
+- a spec-only target (`lava_loihi2`, `spinnaker2`) reports
+  `available: false` and `status: "spec_only"` with a reason naming the
+  missing verified adapter, **never** a failure and never silently skipped;
 - a declared-only simulator with no backend wired reports `unavailable` with a
   reason naming it, **never** a failure and never silently skipped;
 - an available backend that refuses the graph reports `status: "error"` with
   the offending node and kind named.
 
-Every catalog target now has exactly one executable backend. Besides
-`reference`, `norse`, and `lava_loihi2`, the vendor simulators are wired
-through isolated probes and backends: **Speck**
-(`sinabs`), **Xylo** (`rockpool`), and **SpiNNaker2** (`spinnaker2`). Each
+Every catalog target has exactly one registered backend. Besides
+`reference` and `norse`, the vendor simulators **Speck** (`sinabs`) and
+**Xylo** (`rockpool`) are wired through isolated probes and backends: each
 probes its SDK by a lazy import plus a minimal capability check, lowers a
 linear chain with the shared lowering, and runs through an isolated SDK
-touch-point that names its `path` (`speck_simulator`, `xylo_simulator`,
-`spinnaker2_simulator`). A present SDK yields `available: true` and
-`status: "ok"|"error"`; an absent or unrecognised SDK yields
-`available: false` with a named reason.
+touch-point that names its `path` (`speck_simulator`, `xylo_simulator`). A
+present SDK yields `available: true` and `status: "ok"|"error"`; an absent
+or unrecognised SDK yields `available: false` with a named reason.
+`lava_loihi2` and `spinnaker2` are registered spec-only backends: they
+never probe available and never run -- `compile_run` reports
+`status: "spec_only"` and direct `compile`/`run` raise
+`SpecOnlyBackendError`, because no verified live SDK execution adapter is
+shipped for either target yet.
 
 `ok` is true when the reference ran and no *available* backend errored, so a
 missing optional SDK never fails the matrix. `estimate` is always `true` — at
@@ -184,22 +194,26 @@ different target.
 > why each boundary below exists and what it implies for a user.
 
 - **Availability, not capability.** The in-process `reference` target is
-  always available. `norse`, `lava_loihi2`, `speck` (`sinabs==3.1.3`), and
+  always available. `norse`, `speck` (`sinabs==3.1.3`), and
   `xylo` (`rockpool[torch]==3.1.0`) have executable software-simulator backends
   when their optional extras are installed; without the SDK they report
   `available: false` and `run` returns `status: "unavailable"`. Note that
   `rockpool`'s `LIFNeuronTorch` uses subtractive reset while `sinabs`'s `LIF`
-  uses zero reset (`MembraneReset`). `spinnaker2` (`py-spinnaker2`) is
-  GitLab-only with `git+` dependencies and `nir<=1.0.4` / `numpy<=2.3.4` pins,
-  so it has no PyPI optional extra and reports `unavailable` unless installed
-  separately from GitLab.
+  uses zero reset (`MembraneReset`). The shared lowering preserves `Affine`
+  biases (they are applied by the vendor dense consumers, never dropped) and
+  refuses `Conv2d` for `speck`/`xylo` with `UnsupportedNodeError`; neither
+  target declares `Conv2d` support. `lava_loihi2` and `spinnaker2` are
+  spec-only: no verified live SDK execution adapter is shipped for either,
+  so they report `status: "spec_only"` and never claim `available: true`,
+  regardless of what is installed.
 - **Substitutions are executed.** The declared mapping stays the source of
   truth; the rewrite executor (WS-B) applies it and reports a post-rewrite
   drift check.
 - **No on-device measurement.** Every simulator backend sets `estimate: true`
   and names its simulator path (`norse_simulator`, `speck_simulator`,
-  `xylo_simulator`, `spinnaker2_simulator`). No physical neuromorphic chip or
-  board is probed, so hardware timing and energy remain estimates.
+  `xylo_simulator`). The spec-only targets produce no run at all. No physical
+  neuromorphic chip or board is probed, so hardware timing and energy remain
+  estimates.
 - **Graph exchange uses NIR's node vocabulary.** Import/export round-trips a
   graph in this project's version-stamped JSON envelope, and `nirtorch`
   extraction of third-party PyTorch modules ships in WS-F.

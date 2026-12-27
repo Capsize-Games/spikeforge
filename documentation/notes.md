@@ -45,18 +45,22 @@
   (4) Event datasets need the optional `events` extra; without it they show
   as unavailable and the loader raises `EventsExtraMissingError`.
 - **Target limitations (Phase 5, updated in WS-B/WS-F and PT-W8).** (1) The
-  in-process `reference` target is always available. `norse` and `lava_loihi2`
-  have real backends and compile and run when their extras (`norse`, `lava`)
-  are installed; without them they report `available: false` and `run` returns
-  `status: "unavailable"`. `speck` (`sinabs`), `xylo` (`rockpool`), and
-  `spinnaker2` now have isolated probes and backends too, so the test-deploy
-  matrix runs them when their SDK is present and otherwise reports
-  `available: false` with a named reason; every run is an `estimate`, never a
-  device measurement. (2) Substitutions are now *executed* by the
+  in-process `reference` target is always available. `norse`, `speck`
+  (`sinabs`), and `xylo` (`rockpool`) have real simulator backends and compile
+  and run when their extras are installed; without them they report
+  `available: false` and `run` returns `status: "unavailable"`. `lava_loihi2`
+  and `spinnaker2` are spec-only: no verified live SDK execution adapter is
+  shipped for either, so they always report `available: false` and
+  `status: "spec_only"`, even when an SDK of the same name is installed; the
+  test-deploy matrix reports them that way in its own cell. Every simulator
+  run is an `estimate`, never a device measurement. The shared lowering
+  preserves `Affine` biases and refuses `Conv2d` for `speck`/`xylo` with
+  `UnsupportedNodeError`. (2) Substitutions are now *executed* by the
   rewrite executor with a report and a post-rewrite drift check (WS-B), so a
   declared substitute is applied, not merely stated. (3) No on-device runtime
-  is wired: `lava_loihi2` requires the Lava SDK and no physical device is
-  present, so nothing measures real hardware timing. (4) Graph exchange
+  is wired, and the spec-only targets (`lava_loihi2`, `spinnaker2`) ship no
+  execution adapter at all, so nothing measures real hardware timing.
+  (4) Graph exchange
   round-trips through this project's version-stamped JSON envelope over NIR's
   own node vocabulary, and `nirtorch` extraction of third-party PyTorch
   modules now ships (WS-F) with a typed error naming any unmappable node.
