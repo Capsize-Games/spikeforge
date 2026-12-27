@@ -18,14 +18,20 @@ _KIND_TABLE = frozenset(
         "Input",
         "Output",
         "Conv2d",
+        "Conv1d",
         "Affine",
+        "Linear",
         "Flatten",
         "AvgPool2d",
         "SumPool2d",
         "LI",
+        "LIF",
+        "IF",
+        "CubaLIF",
         "Threshold",
         "Scale",
         "Delay",
+        "ReLU",
     }
 )
 
@@ -46,7 +52,7 @@ def _doc_kinds() -> Set[str]:
 
 
 def test_supported_matches_the_c_kind_table() -> None:
-    """The profile pins exactly the 11 kinds the C loader implements."""
+    """The profile pins exactly the 17 kinds the C loader implements."""
     assert c_runtime.SUPPORTED == _KIND_TABLE
 
 

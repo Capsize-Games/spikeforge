@@ -1,18 +1,17 @@
 # NIR C-runtime export profile
 
-The Python reference interpreter implements 14 node kinds, but the
-`nir-c-runtime` C loader implements only 11: a graph using `Linear`,
-`Conv1d`, `LIF`, `IF`, or `CubaLIF` fails loading with an `unsupported
-node kind` error. This profile declares the exact supported set as data
-so exports can be gated spikeforge-side instead of failing at the C
-loader. Stage kinds with no NIR rendering at all are decided separately
-in [`plans/nir-unmappable-decisions.md`](plans/nir-unmappable-decisions.md).
+The `nir-c-runtime` C loader implements 17 node kinds. This profile
+declares the exact supported set as data so exports can be gated
+spikeforge-side instead of failing at the C loader with an
+`unsupported node kind` error. Stage kinds with no NIR rendering at
+all are decided separately in
+[`plans/nir-unmappable-decisions.md`](plans/nir-unmappable-decisions.md).
 
 ## Supported kinds
 
 Single-sourced from `SUPPORTED` in
 [`c_runtime.py`](spikeforge_targets/c_runtime.py), which names the
-tracked `nir-c-runtime` commit (currently `7348c82`) next to the
+tracked `nir-c-runtime` commit (currently `d3d479b`) next to the
 constant. The validator and this table both reference it; re-audit
 `graph.h`, `graph.c`, `ops.c`, and `runtime.c` when the commit moves.
 
@@ -29,6 +28,12 @@ constant. The validator and this table both reference it; re-audit
 | `Threshold` | Scalar threshold. |
 | `Scale` | Scalar scale. |
 | `Delay` | Length ignored; the runtime hardcodes one step, so exports must set `delay=1`. |
+| `Conv1d` | Weights `[out, in, kernel]`; bias optional; scalar stride, padding, and dilation; groups must be 1. |
+| `Linear` | Weights `[out, in]`; no bias. |
+| `LIF` | `tau`, `r`, `v_leak`, `v_threshold`, `v_reset`; optional reset mode, hard (default) or subtractive. |
+| `IF` | `r`, `v_threshold`, `v_reset`. |
+| `CubaLIF` | `tau_syn`, `tau_mem`, `r`, `v_leak`, `v_threshold`, `v_reset`, `w_in`. |
+| `ReLU` | Parameterless. |
 
 ## Validator
 

@@ -1,7 +1,5 @@
 """C-runtime validation of real topology exports."""
 
-from typing import Any, List, Tuple
-
 import pytest
 
 from spikeforge.nir_bridge.exporter import graph_summary, to_nir
@@ -15,10 +13,6 @@ from spikeforge_targets.c_runtime_validate import validate_for_c_runtime
 pytest.importorskip("nir")
 
 
-def _pairs(target: Any) -> List[Tuple[str, str]]:
-    """Return the ``(name, kind)`` violations for ``target``."""
-    report = validate_for_c_runtime(target)
-    return [(item.name, item.kind) for item in report.unsupported]
 
 
 def test_built_conv_net_validates_clean() -> None:
@@ -49,30 +43,30 @@ def test_validator_accepts_specs_and_graphs() -> None:
     assert validate_for_c_runtime(to_nir(spec)).passed() is True
 
 
-def test_zero_reset_lif_reports_the_neuron_by_name() -> None:
-    """A zero-reset leaky stage exports LIF, which the C loader rejects."""
+def test_zero_reset_lif_validates_clean() -> None:
+    """A zero-reset leaky stage exports LIF, which the C loader loads."""
     spec = presets.fc_small(
         hidden=4,
         input_size=3,
         num_classes=2,
         stage_params={"lif1": {"reset": "zero"}},
     )
-    assert ("lif1", "LIF") in _pairs(to_nir(spec, build_module(spec)))
+    assert validate_for_c_runtime(to_nir(spec, build_module(spec))).passed()
 
 
-def test_synaptic_stage_reports_cubalif_by_name() -> None:
-    """Every synaptic stage maps to CubaLIF, outside the C profile."""
+def test_synaptic_stage_validates_clean() -> None:
+    """Every synaptic stage maps to CubaLIF, inside the C profile."""
     spec = presets.fc_small(
         hidden=4,
         input_size=3,
         num_classes=2,
         neurons={"lif1": "synaptic"},
     )
-    assert ("lif1", "CubaLIF") in _pairs(to_nir(spec, build_module(spec)))
+    assert validate_for_c_runtime(to_nir(spec, build_module(spec))).passed()
 
 
-def test_recurrent_stage_reports_lif_by_name() -> None:
-    """A recurrent stage exports LIF plus its feedback delay."""
+def test_recurrent_stage_validates_clean() -> None:
+    """A recurrent stage exports LIF plus its feedback delay; both load."""
     spec = presets.fc_small(
         hidden=4,
         input_size=3,
@@ -80,7 +74,7 @@ def test_recurrent_stage_reports_lif_by_name() -> None:
         neurons={"lif1": "recurrent"},
         stage_params={"lif1": {"linear_features": 4}},
     )
-    assert ("lif1", "LIF") in _pairs(to_nir(spec, build_module(spec)))
+    assert validate_for_c_runtime(to_nir(spec, build_module(spec))).passed()
 
 
 def _linear_chain(bias: bool) -> TopologySpec:
@@ -97,10 +91,10 @@ def _linear_chain(bias: bool) -> TopologySpec:
     )
 
 
-def test_bias_free_linear_reports_linear_by_name() -> None:
-    """Bias-free linears export as Linear, not the C-supported Affine."""
+def test_bias_free_linear_validates_clean() -> None:
+    """Bias-free linears export as Linear, which the C loader loads."""
     spec = _linear_chain(bias=False)
-    assert ("fc1", "Linear") in _pairs(to_nir(spec, build_module(spec)))
+    assert validate_for_c_runtime(to_nir(spec, build_module(spec))).passed()
 
 
 def test_biased_linear_validates_clean() -> None:
@@ -109,8 +103,8 @@ def test_biased_linear_validates_clean() -> None:
     assert validate_for_c_runtime(to_nir(spec, build_module(spec))).passed()
 
 
-def test_conv1d_reports_conv1d_by_name() -> None:
-    """A conv1d stage exports Conv1d, outside the C profile."""
+def test_conv1d_validates_clean() -> None:
+    """A conv1d stage exports Conv1d, inside the C profile."""
     spec = chain(
         [
             Stage(
@@ -125,4 +119,4 @@ def test_conv1d_reports_conv1d_by_name() -> None:
             ),
         ]
     )
-    assert ("conv", "Conv1d") in _pairs(to_nir(spec, build_module(spec)))
+    assert validate_for_c_runtime(to_nir(spec, build_module(spec))).passed()

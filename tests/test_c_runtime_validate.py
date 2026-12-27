@@ -66,8 +66,8 @@ def test_minimal_affine_chain_validates_clean() -> None:
     "kind",
     ["Linear", "Conv1d", "LIF", "IF", "CubaLIF"],
 )
-def test_known_gap_kinds_report_the_exact_node(kind: str) -> None:
-    """Each C-rejected kind is reported by node name and kind."""
+def test_empty_params_report_the_exact_node(kind: str) -> None:
+    """Former gap kinds now load, but empty params fail by name/kind."""
     summary = _chain(_node("gap", kind, {}))
     report = validate_for_c_runtime(summary)
     assert _pairs(report) == [("gap", kind)]

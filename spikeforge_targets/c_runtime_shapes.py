@@ -239,5 +239,11 @@ def check_node(
     if reason is None:
         reason = _node_reason(kind, params)
     if reason is None:
+        # Later-added kinds live in their own module (file-length
+        # limit); imported here because it reuses this module's helpers.
+        from spikeforge_targets.c_runtime_shapes_kinds import kind_reason
+
+        reason = kind_reason(kind, params)
+    if reason is None:
         return None
     return CRuntimeViolation(name=name, kind=kind, reason=reason)

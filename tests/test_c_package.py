@@ -29,14 +29,20 @@ _C_KINDS = frozenset(
         "Input",
         "Output",
         "Conv2d",
+        "Conv1d",
         "Affine",
+        "Linear",
         "Flatten",
         "AvgPool2d",
         "SumPool2d",
         "LI",
+        "LIF",
+        "IF",
+        "CubaLIF",
         "Threshold",
         "Scale",
         "Delay",
+        "ReLU",
     }
 )
 
