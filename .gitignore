@@ -1,5 +1,6 @@
 # Generated media (exporters write these to build/)
 build/
+.stage/
 
 # Generated documentation site source (see scripts/build_docs.sh)
 docs/

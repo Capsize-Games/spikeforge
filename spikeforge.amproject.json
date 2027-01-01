@@ -1,0 +1,24 @@
+{
+  "schema": "appmaker-project-v1",
+  "targetPlatform": "web-interactive",
+  "enableClientJs": true,
+  "archetype": "landing",
+  "slug": "spikeforge",
+  "name": "Spikeforge",
+  "canonicalBaseUrl": "https://spikeforge.net",
+  "themeColor": "#0d1117",
+  "emitSitemap": true,
+  "emitRobots": true,
+  "sourceRoot": "landing",
+  "brand": {
+    "name": "spikeforge",
+    "subtitle": "Open-Source Spiking Neural Network Toolkit",
+    "tagline": "Build, train, inspect, and deploy spiking neural networks with Python, NIR, C11, and a live browser dashboard.",
+    "lang": "en"
+  },
+  "pageSlugs": [
+    "index",
+    "hub",
+    "privacy"
+  ]
+}

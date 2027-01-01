@@ -1,0 +1,27 @@
+{
+  "schema": "capsize-site-deploy-v1",
+  "site": "spikeforge.net",
+  "transport": "ssh-rsync",
+  "host": "hetzner-airunner",
+  "remoteDir": "/opt/spikeforge-site/site/current",
+  "sourceDir": ".stage",
+  "htmlLast": true,
+  "delete": false,
+  "build": {
+    "mode": "command",
+    "command": [
+      "python3",
+      "scripts/stage_landing.py"
+    ],
+    "cwd": "."
+  },
+  "cloudflare": {
+    "zone": "spikeforge.net",
+    "purge": "everything"
+  },
+  "verifyUrl": "https://spikeforge.net/",
+  "rsyncExcludes": [
+    ".git",
+    ".DS_Store"
+  ]
+}
